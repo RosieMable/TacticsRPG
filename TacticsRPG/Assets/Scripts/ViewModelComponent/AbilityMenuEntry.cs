@@ -48,21 +48,21 @@ public class AbilityMenuEntry : MonoBehaviour
 
             if (IsLocked)
             {
-                bullet.sprite = disabledSprite;
-                label.color = Color.gray;
-                outline.effectColor = new Color32(20, 36, 44, 255);
+                if (bullet != null) bullet.sprite = disabledSprite;
+                if (label != null) label.color = Color.gray;
+                if (outline != null) outline.effectColor = new Color32(20, 36, 44, 255);
             }
             else if (IsSelected)
             {
-                bullet.sprite = selectedSprite;
-                label.color = new Color32(249, 210, 118, 255);
-                outline.effectColor = new Color32(255, 160, 72, 255);
+                if (bullet != null) bullet.sprite = selectedSprite;
+                if (label != null) label.color = new Color32(249, 210, 118, 255);
+                if (outline != null) outline.effectColor = new Color32(255, 160, 72, 255);
             }
             else
             {
-                bullet.sprite = normalSprite;
-                label.color = Color.white;
-                outline.effectColor = new Color32(20, 36, 44, 255);
+                if (bullet != null) bullet.sprite = normalSprite;
+                if (label != null) label.color = Color.white;
+                if (outline != null) outline.effectColor = new Color32(20, 36, 44, 255);
             }
         }
     }

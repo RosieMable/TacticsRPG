@@ -6,7 +6,6 @@ using UnityEngine;
 //Unit selection based on turn order system
 public class SelectUnitState : BattleState
 {
-    int index = -1;
     public override void Enter()
     {
         base.Enter();
@@ -20,15 +19,16 @@ public class SelectUnitState : BattleState
         
         if (nextUnit != null)
         {
-            index = (index + 1) % units.Count;
-		    turn.Change(units[index]);
+            // Use the unit from turn order controller, not the index-based system
+		    turn.Change(nextUnit);
 		    yield return null;
             
-            // Move camera to current unit
+            // Move camera to current unit and select their tile
             if (cameraRig != null && nextUnit.tile != null)
             {
                 pos = nextUnit.tile.pos;
                 cameraRig.follow = nextUnit.transform;
+                SelectTile(pos); // Select the tile to show the indicator
             }
             
             // Update stat panel

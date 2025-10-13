@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2846745527478163327}
   - component: {fileID: 3746160165374725230}
   - component: {fileID: 2456046094349837498}
+  - component: {fileID: 5072046249571494280}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -95,9 +96,9 @@ MonoBehaviour:
   m_fontSize: 24
   m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 512
@@ -130,12 +131,27 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: -1.9828492, w: 0}
+  m_margin: {x: 0, y: 0, z: -70.35704, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &5072046249571494280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1042795676230518262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &4915758111398062345
 GameObject:
   m_ObjectHideFlags: 0
@@ -234,7 +250,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: 0
+  m_Spacing: 1
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -281,7 +297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PanelPosition
   positionsList:
-  - name: HIde
+  - name: Hide
     myAnchor: 6
     parentAnchor: 8
     offset: {x: 0, y: 20}
@@ -334,7 +350,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 330f966dceb61b545a457cc3af306b93, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbilityMenuPanelController
-  entryPrefab: {fileID: 5544996828012205187}
+  entryPrefab: {fileID: 694797077283961101, guid: 66178d8e787d90b4e93322df1e33e1a4,
+    type: 3}
   titleLabel: {fileID: 2456046094349837498}
   panel: {fileID: 3567438781170686672}
   canvas: {fileID: 8385551803756205355}

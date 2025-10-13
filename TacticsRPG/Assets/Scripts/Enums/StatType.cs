@@ -8,25 +8,28 @@ public enum StatType
     Level,
     EXP,
     HP,
+    MHP,    // Max Hit Points
     MP,
+    MMP,    // Max Magic Points
     
     // Primary Attributes
-    ATK,    // Attack
-    DEF,    // Defense
+    ATK,    // Physical Attack
+    DEF,    // Physical Defense
+    MAT,    // Magic Attack
+    MDF,    // Magic Defense
     INT,    // Intelligence
-    RES,    // Resistance
+    RES,    // Status Resistance
     SPD,    // Speed
-    MOV,    // Movement
-    JMP,    // Jump
+    MOV,    // Movement Range
+    JMP,    // Jump Height
     
     // Secondary Stats
     CTR,    // Counter
     AVD,    // Avoid
     ACC,    // Accuracy
-    
-    // Status Conditions
     EVA,    // Evasion
-    CRT     // Critical
+    CRT,    // Critical
+    Count   // For array sizing
 }
 
 public enum StatModType

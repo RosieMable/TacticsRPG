@@ -69,6 +69,7 @@ public class AbilityMenuPanelController : MonoBehaviour
         
         entry.transform.SetParent(panel.transform, false);
         entry.transform.localScale = Vector3.one;
+        entry.gameObject.SetActive(true);  // Ensure the pooled object is active
         entry.Reset();
         return entry;
     }

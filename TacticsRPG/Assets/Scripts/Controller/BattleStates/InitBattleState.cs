@@ -29,6 +29,27 @@ public class InitBattleState : BattleState
             GameObject factoryGO = new GameObject("UnitFactory");
             factory = factoryGO.AddComponent<UnitFactory>();
             factory.unitPrefab = owner.heroPrefab;
+            
+            // Load materials from Resources folder
+            factory.allyMaterial = Resources.Load<Material>("Materials/HeroMaterial");
+            factory.enemyMaterial = Resources.Load<Material>("Materials/EnemyMaterial");
+            
+            // If materials not found in Resources, try to find default materials
+            if (factory.allyMaterial == null)
+            {
+                Debug.LogWarning("Hero material not found in Resources/Materials/. Using default material.");
+                // Create a simple colored material as fallback
+                factory.allyMaterial = new Material(Shader.Find("Standard"));
+                factory.allyMaterial.color = Color.blue;
+            }
+            
+            if (factory.enemyMaterial == null)
+            {
+                Debug.LogWarning("Enemy material not found in Resources/Materials/. Using default material.");
+                // Create a simple colored material as fallback
+                factory.enemyMaterial = new Material(Shader.Find("Standard"));
+                factory.enemyMaterial.color = Color.red;
+            }
         }
 
         // Spawn hero units

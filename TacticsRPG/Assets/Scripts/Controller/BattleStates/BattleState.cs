@@ -48,7 +48,7 @@ public class BattleState : State
 
     protected virtual void SelectTile(Point p)
     {
-        if (pos == p || !board.tiles.ContainsKey(p))
+        if (!board.tiles.ContainsKey(p))
             return;
 
         pos = p;

@@ -174,7 +174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stats
   _stats:
-  - _type: 0
+  - _type: 1
     _baseValue: 1
     _minValue: 0
     _maxValue: 20
@@ -198,7 +198,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16ad60b4f4a19c647ae6333c4b1ed008, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Equipment
-  _weapon: {fileID: 0}
+  _weapon: {fileID: 11400000, guid: 38b8e78c919f8144f9e3fe9d3d191290, type: 2}
   _armor: {fileID: 0}
   _accessory: {fileID: 0}
 --- !u!114 &-1647645616261352351
