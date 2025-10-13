@@ -17,7 +17,6 @@ public class BattleController : StateMachine
 
     [Header("Battle Management")]
     public Tile currentTile { get { return board.GetTile(pos); } }
-    public Unit currentUnit;
     public TurnOrderController turnOrderController;
     public VictoryConditions victoryConditions;
 

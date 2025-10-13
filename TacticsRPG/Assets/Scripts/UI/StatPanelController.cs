@@ -2,15 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class StatPanelController : MonoBehaviour
 {
     [Header("UI References")]
-    public Text unitNameText;
-    public Text levelText;
-    public Text hpText;
-    public Text mpText;
-    public Text expText;
+    public TextMeshProUGUI unitNameText;
+    public TextMeshProUGUI levelText;
+    public TextMeshProUGUI hpText;
+    public TextMeshProUGUI mpText;
+    public TextMeshProUGUI expText;
     public Image avatarImage;
     public GameObject panel;
 

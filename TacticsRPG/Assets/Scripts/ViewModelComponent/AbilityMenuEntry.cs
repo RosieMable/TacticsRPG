@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class AbilityMenuEntry : MonoBehaviour
 {
@@ -9,18 +10,23 @@ public class AbilityMenuEntry : MonoBehaviour
     [SerializeField] Sprite normalSprite;
     [SerializeField] Sprite selectedSprite;
     [SerializeField] Sprite disabledSprite;
-    [SerializeField] Text label;
-    Outline outline;
+    [SerializeField] TextMeshProUGUI label;
+    [SerializeField] Outline outline;
 
     private void Awake()
     {
-        outline = GetComponent<Outline>();
+        outline = this.GetComponentInChildren<Outline>();
     }
 
     public string Title
     {
-        get { return label.text; }
-        set { label.text = value; }
+        get { return label != null ? label.text : ""; }
+        set { 
+            if (label != null) 
+                label.text = value;
+            else
+                Debug.LogError("Label is null in AbilityMenuEntry. Make sure the TextMeshProUGUI component is assigned in the prefab.");
+        }
     }
 
     [System.Flags]

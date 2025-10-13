@@ -27,12 +27,10 @@ public class CategorySelectionState : BaseAbilityMenuState
                 Attack();
                 break;
             case 1: // White Magic
-                ActionSelectionState.category = 0;
-                owner.ChangeState<ActionSelectionState>();
+                SetCategory(0);
                 break;
             case 2: // Black Magic
-                ActionSelectionState.category = 1;
-                owner.ChangeState<ActionSelectionState>();
+                SetCategory(1);
                 break;
         }
     }
@@ -44,6 +42,12 @@ public class CategorySelectionState : BaseAbilityMenuState
             owner.turn.lockMove = true;
         owner.ChangeState<AbilityTargetState>();
     }
+
+    void SetCategory (int index)
+	{
+		ActionSelectionState.category = index;
+		owner.ChangeState<ActionSelectionState>();
+	}
 
     protected override void Cancel()
     {

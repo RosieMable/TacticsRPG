@@ -6,6 +6,7 @@ using UnityEngine;
 //Unit selection based on turn order system
 public class SelectUnitState : BattleState
 {
+    int index = -1;
     public override void Enter()
     {
         base.Enter();
@@ -19,8 +20,9 @@ public class SelectUnitState : BattleState
         
         if (nextUnit != null)
         {
-            turn.Change(nextUnit);
-            owner.currentUnit = nextUnit;
+            index = (index + 1) % units.Count;
+		    turn.Change(units[index]);
+		    yield return null;
             
             // Move camera to current unit
             if (cameraRig != null && nextUnit.tile != null)

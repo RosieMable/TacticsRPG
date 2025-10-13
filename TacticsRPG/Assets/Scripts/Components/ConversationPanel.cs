@@ -2,11 +2,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class ConversationPanel : MonoBehaviour
 {
     //To display the conv messages
-    public Text message;
+    public TextMeshProUGUI message;
     //To display the avatar sprite
     public Image speaker;
     //Arrow that indicates if there is more text to read
