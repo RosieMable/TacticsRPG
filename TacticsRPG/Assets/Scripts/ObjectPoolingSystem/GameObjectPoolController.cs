@@ -60,6 +60,9 @@ public class GameObjectPoolController : MonoBehaviour
     {
         if (pools.ContainsKey(key))
         {
+            // Pools live on a DontDestroyOnLoad object: re-adding after a scene reload is fine
+            if (pools[key].prefab == prefab)
+                return true;
             Debug.LogWarning($"GameObjectPoolController: Pool key '{key}' already exists!");
             return false;
         }

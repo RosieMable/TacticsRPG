@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,7 +14,6 @@ public class Board : MonoBehaviour
         new Point(-1, 0)
     };
 
-    Color selectedTileColor = new Color(0, 1, 1, 1);
     Color defaultTileColor = new Color(1, 1, 1, 1);
 
 
@@ -40,18 +39,33 @@ public class Board : MonoBehaviour
         }
     }
 
+    // Highlight colours: movement range, ability range, ability area under the cursor
+    public static readonly Color MoveColor = new Color(0.35f, 0.65f, 1f, 1f);
+    public static readonly Color AbilityColor = new Color(1f, 0.45f, 0.35f, 1f);
+    public static readonly Color AreaColor = new Color(1f, 0.85f, 0.2f, 1f);
+
     public void SelectTiles (List<Tile> tiles)
     {
+        SelectTiles(tiles, MoveColor);
+    }
+
+    public void SelectTiles(List<Tile> tiles, Color color)
+    {
         for (int i = tiles.Count - 1; i >= 0; --i)
-        {
-            tiles[i].GetComponent<Renderer>().material.SetColor("_Color", selectedTileColor);
-        }
+            SetTileColor(tiles[i], color);
     }
 
     public void DeSelectTiles(List<Tile> tiles)
     {
-        for (int i = tiles.Count - 1; i >= 0; --i)
-            tiles[i].GetComponent<Renderer>().material.SetColor("_Color", defaultTileColor);
+        SelectTiles(tiles, defaultTileColor);
+    }
+
+    // URP Lit reads _BaseColor; _Color kept for built-in shaders
+    static void SetTileColor(Tile tile, Color color)
+    {
+        Material m = tile.GetComponent<Renderer>().material;
+        m.SetColor("_BaseColor", color);
+        m.SetColor("_Color", color);
     }
 
     //Pathfinding logic

@@ -33,4 +33,7 @@ MonoBehaviour:
   baseSPD: 98
   baseMOV: 3
   baseJMP: 2
-  abilities: []
+  abilities:
+  - {fileID: 11400000, guid: 435cbd1ce19cd6c448e5df7748445650, type: 2}
+  - {fileID: 11400000, guid: cc13823a493ea9c4fafd7e2d171cb9f1, type: 2}
+  - {fileID: 11400000, guid: de276b049afcd744f8cf5af872a87c2b, type: 2}

@@ -16,6 +16,8 @@ public class Turn
     public bool hasUnitMoved;
     public bool hasUnitActed;
     public bool lockMove;
+    public Ability ability;   // chosen in the action menus or by the AI
+    public Tile targetTile;   // aim point of the ability
     Tile startTile;
     Directions startDir;
 
@@ -31,7 +33,7 @@ public class Turn
 
     public void UndoMove()
     {
-        hasUnitActed= false;
+        hasUnitMoved = false;
         actor.Place(startTile);
         actor.dir = startDir;
         actor.Match();

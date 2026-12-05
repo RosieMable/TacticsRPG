@@ -82,14 +82,14 @@ public class StatPanelController : MonoBehaviour
         if (hpText != null && currentStats.Contains(StatType.HP))
         {
             Stat hp = currentStats[StatType.HP];
-            hpText.text = $"HP: {hp.value}/{hp.maxValue}";
+            hpText.text = $"HP: {hp.value}/{currentStats.GetStatValue(StatType.MHP)}";
         }
 
         // Update MP
         if (mpText != null && currentStats.Contains(StatType.MP))
         {
             Stat mp = currentStats[StatType.MP];
-            mpText.text = $"MP: {mp.value}/{mp.maxValue}";
+            mpText.text = $"MP: {mp.value}/{currentStats.GetStatValue(StatType.MMP)}";
         }
 
         // Update EXP

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2456923017064888364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df4af880d445bc644bb31c3522b5da96, type: 3}
+  m_Name: Area
+  m_EditorClassIdentifier: Assembly-CSharp::SelfAbilityAreaOfEffect
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e80f3994a5bb16a46bfa4f095c160f3d, type: 3}
+  m_Name: Cure
+  m_EditorClassIdentifier: Assembly-CSharp::Ability
+  abilityName: Cure
+  description: 
+  icon: {fileID: 0}
+  mpCost: 3
+  category: 2
+  range: {fileID: 2266383471962066087}
+  areaOfEffect: {fileID: -2456923017064888364}
+  effects:
+  - {fileID: 782589701482160086}
+--- !u!114 &782589701482160086
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ab4c44f19d27384fb9087f23806e154, type: 3}
+  m_Name: Heal
+  m_EditorClassIdentifier: Assembly-CSharp::HealAbilityEffect
+  amount: 10
+  powerStat: 10
+--- !u!114 &2266383471962066087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2f22008d74d5cd4e98d401237cb295e, type: 3}
+  m_Name: Range
+  m_EditorClassIdentifier: Assembly-CSharp::SpecifyAbilityRange
+  horizontal: 3
+  vertical: 3

@@ -1,53 +1,50 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
 
-
+// Lists the ability categories the actor's job has.
+// A category with a single ability (e.g. Attack) goes straight to targeting.
 public class CategorySelectionState : BaseAbilityMenuState
 {
+    List<AbilityCategory> categories = new List<AbilityCategory>();
+
     protected override void LoadMenu()
     {
-        if (menuOptions == null)
-        {
-            menuTitle = "Action";
-            menuOptions = new List<string>();
-            menuOptions.Add("Attack");
-            menuOptions.Add("White Magic");
-            menuOptions.Add("Black Magic");
-        }
-
+        menuTitle = "Action";
+        categories = turn.actor.Abilities
+            .Where(a => a != null)
+            .Select(a => a.category)
+            .Distinct()
+            .OrderBy(c => c)
+            .ToList();
+        menuOptions = categories.Select(c => c.ToString()).ToList();
+        if (menuOptions.Count == 0)
+            menuOptions.Add("(none)");
         abilityMenuPanelController.Show(menuTitle, menuOptions);
+        if (categories.Count == 0)
+            abilityMenuPanelController.SetLocked(0, true);
     }
 
     protected override void Confirm()
     {
-        switch (abilityMenuPanelController.selection)
+        int index = abilityMenuPanelController.selection;
+        if (index < 0 || index >= categories.Count)
+            return;
+
+        AbilityCategory category = categories[index];
+        List<Ability> abilities = turn.actor.Abilities.Where(a => a != null && a.category == category).ToList();
+        if (abilities.Count == 1)
         {
-            case 0: // Attack
-                Attack();
-                break;
-            case 1: // White Magic
-                SetCategory(0);
-                break;
-            case 2: // Black Magic
-                SetCategory(1);
-                break;
+            if (!ActionSelectionState.CanAfford(turn.actor, abilities[0]))
+                return;
+            turn.ability = abilities[0];
+            owner.ChangeState<AbilityTargetState>();
+        }
+        else
+        {
+            ActionSelectionState.category = category;
+            owner.ChangeState<ActionSelectionState>();
         }
     }
-
-    void Attack()
-    {
-        owner.turn.hasUnitActed = true;
-        if (owner.turn.hasUnitMoved)
-            owner.turn.lockMove = true;
-        owner.ChangeState<AbilityTargetState>();
-    }
-
-    void SetCategory (int index)
-	{
-		ActionSelectionState.category = index;
-		owner.ChangeState<ActionSelectionState>();
-	}
 
     protected override void Cancel()
     {

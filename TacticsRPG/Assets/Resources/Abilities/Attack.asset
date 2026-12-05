@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8740109072768264865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efe9d5de25373214ba5cbdf911866576, type: 3}
+  m_Name: Damage
+  m_EditorClassIdentifier: Assembly-CSharp::DamageAbilityEffect
+  amount: 14
+  attackStat: 6
+  defenseStat: 7
+--- !u!114 &-7329089931513151703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2f22008d74d5cd4e98d401237cb295e, type: 3}
+  m_Name: Range
+  m_EditorClassIdentifier: Assembly-CSharp::SpecifyAbilityRange
+  horizontal: 1
+  vertical: 1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e80f3994a5bb16a46bfa4f095c160f3d, type: 3}
+  m_Name: Attack
+  m_EditorClassIdentifier: Assembly-CSharp::Ability
+  abilityName: Attack
+  description: 
+  icon: {fileID: 0}
+  mpCost: 0
+  category: 0
+  range: {fileID: -7329089931513151703}
+  areaOfEffect: {fileID: 8981099310968189007}
+  effects:
+  - {fileID: -8740109072768264865}
+--- !u!114 &8981099310968189007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df4af880d445bc644bb31c3522b5da96, type: 3}
+  m_Name: Area
+  m_EditorClassIdentifier: Assembly-CSharp::SelfAbilityAreaOfEffect

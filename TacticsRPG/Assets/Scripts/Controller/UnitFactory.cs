@@ -56,12 +56,7 @@ public class UnitFactory : MonoBehaviour
         }
 
         ConfigureStats(stats, job);
-
-        // Apply job
-        if (job != null)
-        {
-            job.ApplyToUnit(unitGO);
-        }
+        unit.job = job;
 
         // Add equipment component
         Equipment equipment = unitGO.GetComponent<Equipment>();
@@ -99,27 +94,26 @@ public class UnitFactory : MonoBehaviour
         stats.AddStat(StatType.Level, 1);
         stats.AddStat(StatType.EXP, 0);
         
-        // Let the job set the base stats
+        // Default stats; Job.ApplyToUnit only overwrites values, so the Stat objects must exist first
+        stats.AddStat(StatType.HP, 20);
+        stats.AddStat(StatType.MP, 10);
+        stats.AddStat(StatType.ATK, 5);
+        stats.AddStat(StatType.DEF, 5);
+        stats.AddStat(StatType.INT, 5);
+        stats.AddStat(StatType.RES, 5);
+        stats.AddStat(StatType.SPD, 5);
+        stats.AddStat(StatType.MOV, 3);
+        stats.AddStat(StatType.JMP, 1);
+
         if (job != null)
-        {
             job.ApplyToUnit(stats.gameObject);
-        }
-        else
-        {
-            // Default stats if no job
-            stats.AddStat(StatType.HP, 20);
-            stats.AddStat(StatType.MP, 10);
-            stats.AddStat(StatType.ATK, 5);
-            stats.AddStat(StatType.DEF, 5);
-            stats.AddStat(StatType.INT, 5);
-            stats.AddStat(StatType.RES, 5);
-            stats.AddStat(StatType.SPD, 5);
-            stats.AddStat(StatType.MOV, 3);
-            stats.AddStat(StatType.JMP, 1);
-        }
-        
-        // Add secondary stats
-        stats.AddStat(StatType.ACC, 75);
+
+        // Battle starts at full HP/MP
+        stats.AddStat(StatType.MHP, stats.GetStatValue(StatType.HP));
+        stats.AddStat(StatType.MMP, stats.GetStatValue(StatType.MP));
+
+        // Secondary stats (HitRateCalculator: 75 + ACC - EVA)
+        stats.AddStat(StatType.ACC, 10);
         stats.AddStat(StatType.EVA, 10);
         stats.AddStat(StatType.CRT, 5);
     }
@@ -138,6 +132,8 @@ public class UnitFactory : MonoBehaviour
 
     public Job GetRandomJob()
     {
+        if (availableJobs.Count == 0)
+            availableJobs.AddRange(Resources.LoadAll<Job>("Jobs"));
         if (availableJobs.Count > 0)
         {
             return availableJobs[Random.Range(0, availableJobs.Count)];

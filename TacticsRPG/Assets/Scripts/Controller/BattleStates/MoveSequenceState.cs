@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +15,10 @@ public class MoveSequenceState : BattleState
         Movement m = turn.actor.GetComponent<Movement>();
         yield return StartCoroutine(m.Traverse(owner.currentTile));
         turn.hasUnitMoved = true;
-        owner.ChangeState<CommandSelectionState>();
+        // Already acted: moving was the last thing this unit could do
+        if (turn.hasUnitActed)
+            owner.ChangeState<SelectUnitState>();
+        else
+            owner.ChangeState<CommandSelectionState>();
     }
 }

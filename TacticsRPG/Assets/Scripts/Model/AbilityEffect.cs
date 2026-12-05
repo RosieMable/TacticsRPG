@@ -1,83 +1,28 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-// Base class for ability effects
+// Base class for ability effects.
+// Predict() must not change state: the AI and previews use it.
 public abstract class AbilityEffect : ScriptableObject
 {
-    public abstract void Apply(GameObject target);
-}
+    // Harmful effects roll to hit and are aimed at foes.
+    public virtual bool IsHarmful => false;
 
-[CreateAssetMenu(menuName = "RPG/Ability Effect/Damage")]
-public class DamageAbilityEffect : AbilityEffect
-{
-    public int amount = 10;
-    public StatType attackStat = StatType.ATK;
-    public StatType defenseStat = StatType.DEF;
+    public abstract int Predict(Unit attacker, Unit target);
 
-    public override void Apply(GameObject target)
+    // Returns the amount applied (damage dealt, HP/MP restored).
+    public abstract int Apply(Unit attacker, Unit target);
+
+    protected static int Get(Unit unit, StatType type)
     {
-        Stats targetStats = target.GetComponent<Stats>();
-        if (targetStats == null) return;
-
-        int damage = amount;
-        
-        // Simple damage calculation
-        // In a real game, you'd have the attacker's stats too
-        int defense = targetStats.GetStatValue(defenseStat);
-        damage = Mathf.Max(1, damage - defense);
-
-        // Apply damage to HP
-        Stat hp = targetStats[StatType.HP];
-        if (hp != null)
-        {
-            int newHP = Mathf.Max(0, hp.value - damage);
-            hp.SetBaseValue(newHP);
-            
-            // Check for KO
-            if (newHP <= 0)
-            {
-                // Add KO status effect here
-                Debug.Log($"{target.name} has been knocked out!");
-            }
-        }
+        Stats stats = unit.GetComponent<Stats>();
+        return stats != null ? stats.GetStatValue(type) : 0;
     }
-}
 
-[CreateAssetMenu(menuName = "RPG/Ability Effect/Heal")]
-public class HealAbilityEffect : AbilityEffect
-{
-    public int amount = 10;
-
-    public override void Apply(GameObject target)
+    // Writes through Stats so both the raw value and the Stat object (UI events) update.
+    protected static void Set(Unit unit, StatType type, int value)
     {
-        Stats targetStats = target.GetComponent<Stats>();
-        if (targetStats == null) return;
-
-        Stat hp = targetStats[StatType.HP];
-        if (hp != null)
-        {
-            int newHP = Mathf.Min(hp.maxValue, hp.value + amount);
-            hp.SetBaseValue(newHP);
-        }
-    }
-}
-
-[CreateAssetMenu(menuName = "RPG/Ability Effect/Restore MP")]
-public class RestoreMPAbilityEffect : AbilityEffect
-{
-    public int amount = 5;
-
-    public override void Apply(GameObject target)
-    {
-        Stats targetStats = target.GetComponent<Stats>();
-        if (targetStats == null) return;
-
-        Stat mp = targetStats[StatType.MP];
-        if (mp != null)
-        {
-            int newMP = Mathf.Min(mp.maxValue, mp.value + amount);
-            mp.SetBaseValue(newMP);
-        }
+        Stats stats = unit.GetComponent<Stats>();
+        if (stats != null)
+            stats.SetValue(type, value, false);
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,6 +19,7 @@ public class BattleController : StateMachine
     public Tile currentTile { get { return board.GetTile(pos); } }
     public TurnOrderController turnOrderController;
     public VictoryConditions victoryConditions;
+    public BattleHUD hud;
 
     private void Awake()
     {
@@ -29,6 +30,8 @@ public class BattleController : StateMachine
         // Initialize victory conditions
         if (victoryConditions == null)
             victoryConditions = gameObject.AddComponent<VictoryConditions>();
+        if (hud == null)
+            hud = gameObject.AddComponent<BattleHUD>();
             
         // Ensure conversation controller exists as child for cut scenes
         ConversationController conversationController = GetComponentInChildren<ConversationController>();
@@ -51,6 +54,16 @@ public class BattleController : StateMachine
     public StatPanelController statPanelController;
     public Turn turn = new Turn();
     public List<Unit> units = new List<Unit>();
+
+    // Dead units leave the battle entirely (list, turn order, board, scene)
+    public void RemoveUnit(Unit unit)
+    {
+        units.Remove(unit);
+        turnOrderController.RemoveUnit(unit);
+        if (unit.tile != null && unit.tile.content == unit.gameObject)
+            unit.tile.content = null;
+        Destroy(unit.gameObject);
+    }
 
     #endregion
 }

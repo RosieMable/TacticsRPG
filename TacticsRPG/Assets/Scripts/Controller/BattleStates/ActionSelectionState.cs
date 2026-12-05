@@ -1,47 +1,40 @@
-using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
+// Lists the actor's abilities in the chosen category; abilities without enough MP are locked.
 public class ActionSelectionState : BaseAbilityMenuState
 {
-    public static int category;
+    public static AbilityCategory category;
 
     // Domain reload is disabled: reset the menu category on each play.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => category = 0;
-    string[] whiteMagicOptions = new string[] { "Cure", "Raise", "Holy" };
-    string[] blackMagicOptions = new string[] { "Fire", "Ice", "Lightning" };
+    static void ResetStatics() => category = AbilityCategory.Attack;
+
+    List<Ability> abilities = new List<Ability>();
+
+    public static bool CanAfford(Unit unit, Ability ability)
+    {
+        Stats stats = unit.GetComponent<Stats>();
+        return stats != null && stats.GetStatValue(StatType.MP) >= ability.mpCost;
+    }
 
     protected override void LoadMenu()
     {
-        if (menuOptions == null)
-            menuOptions = new List<string>(3);
-
-        if (category == 0)
-        {
-            menuTitle = "White Magic";
-            SetOptions(whiteMagicOptions);
-        }
-        else
-        {
-            menuTitle = "Black Magic";
-            SetOptions(blackMagicOptions);
-        }
-
+        menuTitle = category.ToString();
+        abilities = turn.actor.Abilities.Where(a => a != null && a.category == category).ToList();
+        menuOptions = abilities.Select(a => a.mpCost > 0 ? $"{a.abilityName} ({a.mpCost})" : a.abilityName).ToList();
         abilityMenuPanelController.Show(menuTitle, menuOptions);
-    }
-
-    void SetOptions(string[] options)
-    {
-        menuOptions.Clear();
-        for (int i = 0; i < options.Length; ++i)
-            menuOptions.Add(options[i]);
+        for (int i = 0; i < abilities.Count; ++i)
+            abilityMenuPanelController.SetLocked(i, !CanAfford(turn.actor, abilities[i]));
     }
 
     protected override void Confirm()
     {
-        // For now, just transition to ability target state
-        // In a full implementation, this would set up the specific ability
+        int index = abilityMenuPanelController.selection;
+        if (index < 0 || index >= abilities.Count || !CanAfford(turn.actor, abilities[index]))
+            return;
+        turn.ability = abilities[index];
         owner.ChangeState<AbilityTargetState>();
     }
 
