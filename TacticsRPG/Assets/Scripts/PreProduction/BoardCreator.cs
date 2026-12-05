@@ -1,7 +1,9 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 public class BoardCreator : MonoBehaviour
@@ -171,6 +173,7 @@ public class BoardCreator : MonoBehaviour
     //To save the level
     //Stores the tile's position and height data in a list of Vector3
 
+#if UNITY_EDITOR
     public void Save()
     {
         string filePath = Application.dataPath + "/Resources/Levels";
@@ -199,6 +202,7 @@ public class BoardCreator : MonoBehaviour
             AssetDatabase.CreateFolder("Assets/Resources", "Levels");
         AssetDatabase.Refresh();
     }
+#endif
 
     //To load a previously saved board (needs to be linked up in the inspector)
     public void Load()
