@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6651042421494064482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5f391ea6e2e06c4ab483f77f292536e, type: 3}
+  m_Name: Area
+  m_EditorClassIdentifier: Assembly-CSharp::SpecifyAbilityAreaOfEffect
+  pattern:
+  - x: 0
+    y: 0
+  - x: 1
+    y: 0
+  - x: -1
+    y: 0
+  - x: 0
+    y: 1
+  - x: 0
+    y: -1
+--- !u!114 &-3696936168765623238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2f22008d74d5cd4e98d401237cb295e, type: 3}
+  m_Name: Range
+  m_EditorClassIdentifier: Assembly-CSharp::SpecifyAbilityRange
+  horizontal: 3
+  vertical: 3
+--- !u!114 &-1983852130668827459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efe9d5de25373214ba5cbdf911866576, type: 3}
+  m_Name: Damage
+  m_EditorClassIdentifier: Assembly-CSharp::DamageAbilityEffect
+  amount: 12
+  attackStat: 10
+  defenseStat: 11
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e80f3994a5bb16a46bfa4f095c160f3d, type: 3}
+  m_Name: Fire
+  m_EditorClassIdentifier: Assembly-CSharp::Ability
+  abilityName: Fire
+  description: 
+  icon: {fileID: 0}
+  mpCost: 4
+  category: 1
+  range: {fileID: -3696936168765623238}
+  areaOfEffect: {fileID: -6651042421494064482}
+  effects:
+  - {fileID: -1983852130668827459}

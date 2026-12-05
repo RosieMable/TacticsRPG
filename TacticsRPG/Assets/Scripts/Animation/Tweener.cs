@@ -8,14 +8,25 @@ public abstract class Tweener : MonoBehaviour
 	public static float DefaultDuration = 1f;
 	public static Func<float, float, float, float> DefaultEquation = EasingEquations.EaseInOutQuad;
 	
-	public EasingControl easingControl;
+	// Created lazily: AddComponent on an inactive GameObject defers Awake,
+	// but callers configure easingControl immediately after adding the tweener.
+	public EasingControl easingControl
+	{
+		get
+		{
+			if (_easingControl == null)
+				_easingControl = gameObject.AddComponent<EasingControl>();
+			return _easingControl;
+		}
+	}
+	EasingControl _easingControl;
 	public bool destroyOnComplete = true;
 	#endregion
-	
+
 	#region MonoBehaviour
 	protected virtual void Awake ()
 	{
-		easingControl = gameObject.AddComponent<EasingControl>();
+		_ = easingControl;
 	}
 	
 	protected virtual void OnEnable ()
@@ -32,8 +43,8 @@ public abstract class Tweener : MonoBehaviour
 	
 	protected virtual void OnDestroy ()
 	{
-		if (easingControl != null)
-			Destroy(easingControl);
+		if (_easingControl != null)
+			Destroy(_easingControl);
 	}
 	#endregion
 	

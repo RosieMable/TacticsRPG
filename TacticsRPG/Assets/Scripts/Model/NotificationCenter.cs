@@ -7,6 +7,13 @@ public static class NotificationCenter
     private static Dictionary<string, Dictionary<object, List<Action<object, object>>>> _listeners = 
         new Dictionary<string, Dictionary<object, List<Action<object, object>>>>();
 
+    // Domain reload is disabled: drop observers left over from the last play session.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        _listeners = new Dictionary<string, Dictionary<object, List<Action<object, object>>>>();
+    }
+
     public static void AddObserver(Action<object, object> handler, string notificationName, object sender = null)
     {
         if (handler == null || string.IsNullOrEmpty(notificationName))

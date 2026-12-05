@@ -25,6 +25,14 @@ public class GameObjectPoolController : MonoBehaviour
     static GameObjectPoolController instance;
 
     static Dictionary<string, PoolData> pools = new Dictionary<string, PoolData>();
+
+    // Domain reload is disabled: clear pools of destroyed objects on each play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        instance = null;
+        pools = new Dictionary<string, PoolData>();
+    }
     #endregion
 
     #region Monobehaviour
@@ -52,6 +60,9 @@ public class GameObjectPoolController : MonoBehaviour
     {
         if (pools.ContainsKey(key))
         {
+            // Pools live on a DontDestroyOnLoad object: re-adding after a scene reload is fine
+            if (pools[key].prefab == prefab)
+                return true;
             Debug.LogWarning($"GameObjectPoolController: Pool key '{key}' already exists!");
             return false;
         }

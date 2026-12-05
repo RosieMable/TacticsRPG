@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -14,6 +14,10 @@ public class SelectUnitState : BattleState
     
     IEnumerator ChangeCurrentUnit()
     {
+        // Turn-start effects (e.g. poison) can end the battle
+        if (owner.victoryConditions.CheckVictoryConditions())
+            yield break;
+
         // Get next unit from turn order controller
         Unit nextUnit = owner.turnOrderController.GetNextUnit();
         
@@ -41,14 +45,9 @@ public class SelectUnitState : BattleState
             
             // Check if unit is controlled by AI or player
             if (nextUnit.allegiance == Allegiance.Enemy)
-            {
-                // TODO: Transition to AI state when AI system is implemented
-                owner.ChangeState<CommandSelectionState>();
-            }
+                owner.ChangeState<AITurnState>();
             else
-            {
                 owner.ChangeState<CommandSelectionState>();
-            }
         }
         else
         {

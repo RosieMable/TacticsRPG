@@ -1,30 +1,27 @@
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
+// Player picks the aim tile for turn.ability inside its range.
+// Range is drawn in AbilityColor; the area hit from the cursor in AreaColor.
 public class AbilityTargetState : BattleState
 {
     List<Tile> tiles;
-    Ability selectedAbility;
+    List<Tile> area = new List<Tile>();
 
     public override void Enter()
     {
         base.Enter();
-        
-        // For now, use a default attack ability
-        // In a complete implementation, this would be passed from the previous state
-        selectedAbility = CreateDefaultAttackAbility();
-        
-        if (selectedAbility != null)
-        {
-            tiles = selectedAbility.GetTilesInRange(board, pos);
-            board.SelectTiles(tiles);
-        }
+        tiles = turn.ability.GetTilesInRange(board, turn.actor.tile.pos);
+        if (turn.ability.IsHarmful)
+            tiles.Remove(turn.actor.tile);
+        board.SelectTiles(tiles, Board.AbilityColor);
+        ShowArea();
     }
 
     public override void Exit()
     {
         base.Exit();
+        board.DeSelectTiles(area);
+        area.Clear();
         if (tiles != null)
         {
             board.DeSelectTiles(tiles);
@@ -35,74 +32,45 @@ public class AbilityTargetState : BattleState
     protected override void OnMove(object sender, InfoEventArgs<Point> e)
     {
         SelectTile(e.info + pos);
+        ShowArea();
     }
 
     protected override void OnFire(object sender, InfoEventArgs<int> e)
     {
-        if (e.info == 0) // Confirm
+        if (e.info == 0)
         {
-            if (tiles != null && tiles.Contains(owner.currentTile))
+            if (tiles.Contains(owner.currentTile) && HasValidTarget())
             {
-                // Execute ability
-                ExecuteAbility();
-                owner.ChangeState<SelectUnitState>();
+                turn.targetTile = owner.currentTile;
+                owner.ChangeState<PerformAbilityState>();
             }
         }
-        else if (e.info == 1) // Cancel
+        else
         {
             owner.ChangeState<CategorySelectionState>();
         }
     }
 
-    void ExecuteAbility()
+    // Only allow confirming when the area holds a unit the ability may affect
+    bool HasValidTarget()
     {
-        if (selectedAbility == null) return;
-
-        // Get targets in area of effect
-        List<Tile> targetTiles = selectedAbility.GetTilesInArea(board, pos);
-        
-        foreach (Tile tile in targetTiles)
+        foreach (Tile t in area)
         {
-            if (tile.content != null)
-            {
-                Unit targetUnit = tile.content.GetComponent<Unit>();
-                if (targetUnit != null)
-                {
-                    // Apply ability effects
-                    foreach (AbilityEffect effect in selectedAbility.effects)
-                    {
-                        effect.Apply(targetUnit.gameObject);
-                    }
-                }
-            }
+            Unit unit = t.content != null ? t.content.GetComponent<Unit>() : null;
+            if (turn.ability.CanAffect(turn.actor, unit))
+                return true;
         }
-        
-        // Mark that unit has acted
-        turn.hasUnitActed = true;
+        return false;
     }
 
-    Ability CreateDefaultAttackAbility()
+    void ShowArea()
     {
-        // Create a simple attack ability
-        // In a real implementation, this would come from unit's available abilities
-        Ability attack = ScriptableObject.CreateInstance<Ability>();
-        attack.abilityName = "Attack";
-        attack.mpCost = 0;
-        attack.category = AbilityCategory.Attack;
-        
-        // Set range (adjacent tiles)
-        attack.range = ScriptableObject.CreateInstance<SpecifyAbilityRange>();
-        ((SpecifyAbilityRange)attack.range).horizontal = 1;
-        ((SpecifyAbilityRange)attack.range).vertical = 1;
-        
-        // Set area of effect (single target)
-        attack.areaOfEffect = ScriptableObject.CreateInstance<SelfAbilityAreaOfEffect>();
-        
-        // Set damage effect
-        DamageAbilityEffect damageEffect = ScriptableObject.CreateInstance<DamageAbilityEffect>();
-        damageEffect.amount = 10;
-        attack.effects.Add(damageEffect);
-        
-        return attack;
+        // Restore the previous area to range colour (or default outside the range)
+        foreach (Tile t in area)
+            board.SelectTiles(new List<Tile> { t }, tiles.Contains(t) ? Board.AbilityColor : UnityEngine.Color.white);
+        area = tiles.Contains(owner.currentTile)
+            ? turn.ability.GetTilesInArea(board, pos)
+            : new List<Tile>();
+        board.SelectTiles(area, Board.AreaColor);
     }
 }

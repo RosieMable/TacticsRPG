@@ -16,6 +16,16 @@ public class Ability : ScriptableObject
     public AbilityAreaOfEffect areaOfEffect;
     public List<AbilityEffect> effects = new List<AbilityEffect>();
 
+    // Harmful abilities affect foes only; helpful ones affect the actor's side only.
+    public bool IsHarmful => effects.Exists(e => e != null && e.IsHarmful);
+
+    public bool CanAffect(Unit actor, Unit target)
+    {
+        if (target == null || target.IsKO)
+            return false;
+        return IsHarmful ? target.allegiance != actor.allegiance : target.allegiance == actor.allegiance;
+    }
+
     public List<Tile> GetTilesInRange(Board board, Point pos)
     {
         return range.GetTilesInRange(board, pos);

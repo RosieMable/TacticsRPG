@@ -8,30 +8,26 @@ public class VictoryConditions : MonoBehaviour
     BattleController battleController;
     
     public VictoryType victoryCondition = VictoryType.DefeatAllEnemies;
-    public bool checkEveryTurn = true;
+    public VictoryResult result { get; private set; }
 
     void Awake()
     {
         battleController = GetComponent<BattleController>();
     }
 
-    void Start()
+    // Called after each action and at turn start. Returns true if the battle ended
+    // (and the controller was moved to EndBattleState).
+    public bool CheckVictoryConditions()
     {
-        if (checkEveryTurn)
-        {
-            // Check victory conditions at the start of each turn
-            InvokeRepeating(nameof(CheckVictoryConditions), 1f, 1f);
-        }
-    }
-
-    public void CheckVictoryConditions()
-    {
-        VictoryResult result = EvaluateVictoryConditions();
-        
         if (result != VictoryResult.None)
-        {
-            EndBattle(result);
-        }
+            return true;
+        VictoryResult r = EvaluateVictoryConditions();
+        if (r == VictoryResult.None)
+            return false;
+        result = r;
+        Debug.Log($"Battle ended with result: {r}");
+        battleController.ChangeState<EndBattleState>();
+        return true;
     }
 
     VictoryResult EvaluateVictoryConditions()
@@ -67,28 +63,11 @@ public class VictoryConditions : MonoBehaviour
     List<Unit> GetAliveUnits(Allegiance allegiance)
     {
         return battleController.units
-            .Where(u => u != null && u.allegiance == allegiance && !IsKnockedOut(u))
+            .Where(u => u != null && u.allegiance == allegiance && !u.IsKO)
             .ToList();
     }
 
-    bool IsKnockedOut(Unit unit)
-    {
-        var koStatus = unit.GetComponent<KOStatusEffect>();
-        return koStatus != null;
-    }
 
-    void EndBattle(VictoryResult result)
-    {
-        Debug.Log($"Battle ended with result: {result}");
-        
-        // Stop checking victory conditions
-        CancelInvoke(nameof(CheckVictoryConditions));
-        
-        // Transition to end battle state
-        battleController.ChangeState<EndBattleState>();
-        
-        // You could trigger events here for UI updates, experience distribution, etc.
-    }
 }
 
 public enum VictoryType
