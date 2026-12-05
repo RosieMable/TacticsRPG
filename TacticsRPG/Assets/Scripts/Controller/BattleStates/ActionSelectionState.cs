@@ -5,6 +5,10 @@ using UnityEngine;
 public class ActionSelectionState : BaseAbilityMenuState
 {
     public static int category;
+
+    // Domain reload is disabled: reset the menu category on each play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => category = 0;
     string[] whiteMagicOptions = new string[] { "Cure", "Raise", "Holy" };
     string[] blackMagicOptions = new string[] { "Fire", "Ice", "Lightning" };
 

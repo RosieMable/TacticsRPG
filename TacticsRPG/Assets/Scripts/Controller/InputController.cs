@@ -33,6 +33,14 @@ public class InputController : MonoBehaviour
     //Event to check which "fire button" is being pressed
     public static event EventHandler<InfoEventArgs<int>> fireEvent;
 
+    // Domain reload is disabled: drop subscribers left over from the last play session.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        moveEvent = null;
+        fireEvent = null;
+    }
+
 
     void Awake()
     {

@@ -25,6 +25,14 @@ public class GameObjectPoolController : MonoBehaviour
     static GameObjectPoolController instance;
 
     static Dictionary<string, PoolData> pools = new Dictionary<string, PoolData>();
+
+    // Domain reload is disabled: clear pools of destroyed objects on each play.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        instance = null;
+        pools = new Dictionary<string, PoolData>();
+    }
     #endregion
 
     #region Monobehaviour

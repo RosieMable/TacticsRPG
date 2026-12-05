@@ -6,6 +6,10 @@ public class UnitFactory : MonoBehaviour
 {
     public static UnitFactory Instance { get; private set; }
 
+    // Domain reload is disabled: forget the instance from the last play session.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics() => Instance = null;
+
     [Header("Prefabs")]
     public GameObject unitPrefab;
     public List<Job> availableJobs = new List<Job>();

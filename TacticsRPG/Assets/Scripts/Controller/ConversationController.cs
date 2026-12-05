@@ -6,6 +6,10 @@ public class ConversationController : MonoBehaviour
 {
 	#region Events
 	public static event EventHandler completeEvent;
+
+	// Domain reload is disabled: drop subscribers left over from the last play session.
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	static void ResetStatics() => completeEvent = null;
 	#endregion
 
 	#region Const

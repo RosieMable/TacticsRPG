@@ -63,7 +63,11 @@ public class EasingControl : MonoBehaviour
 	#region MonoBehaviour
 	void OnEnable ()
 	{
-		Resume();
+		// Play() was called while inactive: start the pending ticker now.
+		if (IsPlaying)
+			StartCoroutine("Ticker");
+		else
+			Resume();
 	}
 	
 	void OnDisable ()
@@ -136,7 +140,7 @@ public class EasingControl : MonoBehaviour
 			stateChangeEvent(this, EventArgs.Empty);
 		
 		StopCoroutine("Ticker");
-		if (IsPlaying)
+		if (IsPlaying && isActiveAndEnabled)
 			StartCoroutine("Ticker");
 	}
 
