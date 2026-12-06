@@ -1,6 +1,6 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 public class VictoryConditions : MonoBehaviour
@@ -8,7 +8,12 @@ public class VictoryConditions : MonoBehaviour
     BattleController battleController;
     
     public VictoryType victoryCondition = VictoryType.DefeatAllEnemies;
+    public int surviveTurns = 5;          // SurviveXTurns: win once this many rounds have been completed
+    public Unit protectedUnit;            // ProtectUnit: set by InitBattleState (first hero) if unassigned
+    public Point targetLocation;          // ReachLocation
     public VictoryResult result { get; private set; }
+
+    public event Action<VictoryResult> BattleEnded;
 
     void Awake()
     {
@@ -26,48 +31,76 @@ public class VictoryConditions : MonoBehaviour
             return false;
         result = r;
         Debug.Log($"Battle ended with result: {r}");
+        BattleEnded?.Invoke(r);
         battleController.ChangeState<EndBattleState>();
         return true;
     }
 
     VictoryResult EvaluateVictoryConditions()
     {
-        List<Unit> heroUnits = GetAliveUnits(Allegiance.Hero);
-        List<Unit> enemyUnits = GetAliveUnits(Allegiance.Enemy);
+        int heroes = CountAlive(Allegiance.Hero);
+        int enemies = CountAlive(Allegiance.Enemy);
 
         switch (victoryCondition)
         {
             case VictoryType.DefeatAllEnemies:
-                if (enemyUnits.Count == 0)
+                if (enemies == 0)
                     return VictoryResult.Victory;
-                if (heroUnits.Count == 0)
+                if (heroes == 0)
                     return VictoryResult.Defeat;
                 break;
 
             case VictoryType.SurviveXTurns:
-                // Implementation would depend on turn tracking
+                if (heroes == 0)
+                    return VictoryResult.Defeat;
+                // Checked before the next unit is picked, so the battle ends as soon as the last round finishes
+                TurnOrderController toc = battleController.turnOrderController;
+                if (toc.Round > surviveTurns || (toc.Round == surviveTurns && toc.RoundComplete))
+                    return VictoryResult.Victory;
                 break;
 
             case VictoryType.ProtectUnit:
-                // Would need to specify which unit to protect
+                if (protectedUnit == null || protectedUnit.IsKO)
+                    return VictoryResult.Defeat;
+                if (enemies == 0)
+                    return VictoryResult.Victory;
                 break;
 
             case VictoryType.ReachLocation:
-                // Would need to specify target location
+                if (heroes == 0)
+                    return VictoryResult.Defeat;
+                if (AnyHeroAt(targetLocation))
+                    return VictoryResult.Victory;
                 break;
         }
 
         return VictoryResult.None;
     }
 
-    List<Unit> GetAliveUnits(Allegiance allegiance)
+    int CountAlive(Allegiance allegiance)
     {
-        return battleController.units
-            .Where(u => u != null && u.allegiance == allegiance && !u.IsKO)
-            .ToList();
+        IReadOnlyList<Unit> units = battleController.units;
+        int count = 0;
+        for (int i = 0; i < units.Count; ++i)
+        {
+            Unit u = units[i];
+            if (u != null && u.allegiance == allegiance && !u.IsKO)
+                count++;
+        }
+        return count;
     }
 
-
+    bool AnyHeroAt(Point p)
+    {
+        IReadOnlyList<Unit> units = battleController.units;
+        for (int i = 0; i < units.Count; ++i)
+        {
+            Unit u = units[i];
+            if (u != null && u.allegiance == Allegiance.Hero && !u.IsKO && u.tile != null && u.tile.pos == p)
+                return true;
+        }
+        return false;
+    }
 }
 
 public enum VictoryType

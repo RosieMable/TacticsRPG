@@ -16,6 +16,7 @@ public class Turn
     public bool hasUnitMoved;
     public bool hasUnitActed;
     public bool lockMove;
+    public AbilityCategory category;   // menu category chosen in CategorySelectionState
     public Ability ability;   // chosen in the action menus or by the AI
     public Tile targetTile;   // aim point of the ability
     Tile startTile;

@@ -20,7 +20,11 @@ public class SelectUnitState : BattleState
 
         // Get next unit from turn order controller
         Unit nextUnit = owner.turnOrderController.GetNextUnit();
-        
+
+        // Turn-end / turn-start effects can KO units or advance the round
+        if (owner.victoryConditions.CheckVictoryConditions())
+            yield break;
+
         if (nextUnit != null)
         {
             // Use the unit from turn order controller, not the index-based system

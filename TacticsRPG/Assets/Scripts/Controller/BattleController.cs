@@ -53,12 +53,11 @@ public class BattleController : StateMachine
     public AbilityMenuPanelController abilityMenuPanelController;
     public StatPanelController statPanelController;
     public Turn turn = new Turn();
-    public List<Unit> units = new List<Unit>();
+    public IReadOnlyList<Unit> units => turnOrderController.Units;
 
-    // Single registration point: list, turn order, KO removal.
+    // Single registration point: turn order registry + KO removal.
     public void AddUnit(Unit unit)
     {
-        units.Add(unit);
         turnOrderController.AddUnit(unit);
         unit.KnockedOut += RemoveUnit;
     }
@@ -67,7 +66,6 @@ public class BattleController : StateMachine
     public void RemoveUnit(Unit unit)
     {
         unit.KnockedOut -= RemoveUnit;
-        units.Remove(unit);
         turnOrderController.RemoveUnit(unit);
         if (unit.tile != null && unit.tile.content == unit.gameObject)
             unit.tile.content = null;

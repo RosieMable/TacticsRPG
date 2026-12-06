@@ -16,6 +16,7 @@ public class InitBattleState : BattleState
         Point p = new Point((int)levelData.tiles[0].x, (int)levelData.tiles[0].z);
         SelectTile(p);
         SpawnTestUnits();
+        AssignProtectedUnit();
         yield return null;
         owner.ChangeState<CutSceneState>();
     }
@@ -79,6 +80,21 @@ public class InitBattleState : BattleState
 
         // Spawn some enemy units
         SpawnEnemyUnits();
+    }
+
+    void AssignProtectedUnit()
+    {
+        VictoryConditions vc = owner.victoryConditions;
+        if (vc.protectedUnit != null)
+            return;
+        for (int i = 0; i < units.Count; ++i)
+        {
+            if (units[i] != null && units[i].allegiance == Allegiance.Hero)
+            {
+                vc.protectedUnit = units[i];
+                return;
+            }
+        }
     }
 
     void SpawnEnemyUnits()

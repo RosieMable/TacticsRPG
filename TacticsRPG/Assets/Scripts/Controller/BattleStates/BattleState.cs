@@ -17,7 +17,7 @@ public class BattleState : State
     public AbilityMenuPanelController abilityMenuPanelController { get { return owner.abilityMenuPanelController; } }
     public StatPanelController statPanelController { get { return owner.statPanelController; } }
     public Turn turn { get { return owner.turn; } }
-    public List<Unit> units { get { return owner.units; } }
+    public IReadOnlyList<Unit> units { get { return owner.units; } }
 
     protected virtual void Awake()
     {

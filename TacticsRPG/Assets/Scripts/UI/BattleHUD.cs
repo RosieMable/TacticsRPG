@@ -56,8 +56,10 @@ public class BattleHUD : MonoBehaviour
     void UpdateUnitLabels()
     {
         Camera cam = Camera.main;
-        foreach (Unit unit in owner.units)
+        IReadOnlyList<Unit> units = owner.units;
+        for (int i = 0; i < units.Count; ++i)
         {
+            Unit unit = units[i];
             if (unit == null)
                 continue;
             if (!unitLabels.TryGetValue(unit, out TextMeshProUGUI label))
@@ -83,7 +85,7 @@ public class BattleHUD : MonoBehaviour
         // Drop labels of units that left the battle
         stale.Clear();
         foreach (var pair in unitLabels)
-            if (pair.Key == null || !owner.units.Contains(pair.Key))
+            if (pair.Key == null || pair.Key.IsKO)
                 stale.Add(pair.Key);
         foreach (Unit unit in stale)
         {

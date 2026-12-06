@@ -1,116 +1,142 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
+// Single unit registry + turn queue. Raises round/turn events; drives status effects.
 public class TurnOrderController : MonoBehaviour
 {
-    [SerializeField] List<Unit> allUnits = new List<Unit>();
-    Queue<Unit> turnQueue = new Queue<Unit>();
-    
-    public Unit currentUnit { get; private set; }
+    static readonly Comparison<Unit> BySpeedDescending = (a, b) => Speed(b).CompareTo(Speed(a));
 
-    void Start()
+    readonly List<Unit> units = new List<Unit>();
+    readonly List<Unit> turnQueue = new List<Unit>();
+    readonly List<StatusEffect> effects = new List<StatusEffect>();
+    int queueHead;
+
+    public IReadOnlyList<Unit> Units => units;
+    public Unit currentUnit { get; private set; }
+    public int Round { get; private set; }
+
+    // True when every unit in the current round has had its turn
+    public bool RoundComplete
     {
-        // Initialize turn order based on speed
-        CalculateTurnOrder();
+        get
+        {
+            for (int i = queueHead; i < turnQueue.Count; ++i)
+                if (IsAlive(turnQueue[i]))
+                    return false;
+            return true;
+        }
     }
 
-    public void CalculateTurnOrder()
+    public event Action<int> RoundStarted;
+    public event Action<Unit> TurnStarted;
+    public event Action<Unit> TurnEnded;
+
+    static int Speed(Unit u)
+    {
+        Stats s = u.stats;
+        return s != null && s.Contains(StatType.SPD) ? s[StatType.SPD] : 1;
+    }
+
+    static bool IsAlive(Unit u)
+    {
+        return u != null && !u.IsKO;
+    }
+
+    void CalculateTurnOrder()
     {
         turnQueue.Clear();
-        
-        // Sort units by speed (highest first)
-        var sortedUnits = allUnits
-            .Where(u => u != null && !IsKnockedOut(u))
-            .OrderByDescending(u => GetUnitSpeed(u))
-            .ToList();
+        queueHead = 0;
+        for (int i = 0; i < units.Count; ++i)
+            if (IsAlive(units[i]))
+                turnQueue.Add(units[i]);
+        turnQueue.Sort(BySpeedDescending);
+    }
 
-        // Add to queue
-        foreach (var unit in sortedUnits)
+    // Next living unit in the queue, or null when the queue is exhausted.
+    Unit DequeueAlive()
+    {
+        while (queueHead < turnQueue.Count)
         {
-            turnQueue.Enqueue(unit);
+            Unit u = turnQueue[queueHead++];
+            if (IsAlive(u))
+                return u;
         }
+        return null;
     }
 
     public Unit GetNextUnit()
     {
-        // Remove any KO'd units from the queue
-        while (turnQueue.Count > 0 && IsKnockedOut(turnQueue.Peek()))
+        Unit prev = currentUnit;
+        currentUnit = null;
+        if (IsAlive(prev))
         {
-            turnQueue.Dequeue();
+            RunEffects(prev, false);
+            TurnEnded?.Invoke(prev);
         }
 
-        if (turnQueue.Count == 0)
+        while (true)
         {
-            // Recalculate turn order for next round
-            CalculateTurnOrder();
-        }
+            Unit next = DequeueAlive();
+            if (next == null)
+            {
+                CalculateTurnOrder();
+                if (turnQueue.Count == 0)
+                    return null;
+                Round++;
+                RoundStarted?.Invoke(Round);
+                next = DequeueAlive();
+                if (next == null)
+                    return null;
+            }
 
-        if (turnQueue.Count > 0)
-        {
-            currentUnit = turnQueue.Dequeue();
-            
-            // Process status effects at start of turn
-            ProcessStatusEffects(currentUnit);
-            
-            return currentUnit;
-        }
+            RunEffects(next, true);
+            if (!IsAlive(next))
+                continue;   // KO'd by its own turn-start effects: pick another
 
-        return null;
+            currentUnit = next;
+            TurnStarted?.Invoke(next);
+            return next;
+        }
     }
 
-    int GetUnitSpeed(Unit unit)
+    // Effects may KO the unit (-> RemoveUnit mutates the registry), so work on a copy
+    // and stop once the unit is gone.
+    void RunEffects(Unit unit, bool turnStart)
     {
-        Stats stats = unit.GetComponent<Stats>();
-        if (stats != null && stats.Contains(StatType.SPD))
+        unit.GetComponents(effects);
+        for (int i = 0; i < effects.Count; ++i)
         {
-            return stats[StatType.SPD];
+            StatusEffect e = effects[i];
+            if (e == null)
+                continue;
+            if (turnStart)
+                e.OnTurnStart();
+            else
+                e.OnTurnEnd();
+            if (!IsAlive(unit))
+                break;
         }
-        return 1; // Default speed
-    }
-
-    bool IsKnockedOut(Unit unit)
-    {
-        var koStatus = unit.GetComponent<KOStatusEffect>();
-        return koStatus != null;
-    }
-
-    void ProcessStatusEffects(Unit unit)
-    {
-        var statusEffects = unit.GetComponents<StatusEffect>();
-        foreach (var effect in statusEffects)
-        {
-            effect.OnTurnStart();
-        }
+        effects.Clear();
     }
 
     public void AddUnit(Unit unit)
     {
-        if (!allUnits.Contains(unit))
-        {
-            allUnits.Add(unit);
-        }
+        if (!units.Contains(unit))
+            units.Add(unit);
     }
 
     public void RemoveUnit(Unit unit)
     {
-        allUnits.Remove(unit);
-        
-        // Remove from queue if present
-        var tempList = new List<Unit>();
-        while (turnQueue.Count > 0)
+        units.Remove(unit);
+        int idx = turnQueue.IndexOf(unit);
+        if (idx >= 0)
         {
-            var u = turnQueue.Dequeue();
-            if (u != unit)
-            {
-                tempList.Add(u);
-            }
+            turnQueue.RemoveAt(idx);
+            if (idx < queueHead)
+                queueHead--;
         }
-        
-        foreach (var u in tempList)
-        {
-            turnQueue.Enqueue(u);
-        }
+        if (currentUnit == unit)
+            currentUnit = null;
     }
 }

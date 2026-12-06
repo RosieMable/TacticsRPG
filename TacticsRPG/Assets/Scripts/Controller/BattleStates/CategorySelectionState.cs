@@ -41,7 +41,7 @@ public class CategorySelectionState : BaseAbilityMenuState
         }
         else
         {
-            ActionSelectionState.category = category;
+            turn.category = category;
             owner.ChangeState<ActionSelectionState>();
         }
     }

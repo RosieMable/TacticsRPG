@@ -19,9 +19,9 @@ public class ComputerPlayer
     const float DistanceWeight = 0.1f;
 
     readonly Board board;
-    readonly List<Unit> units;
+    readonly IReadOnlyList<Unit> units;
 
-    public ComputerPlayer(Board board, List<Unit> units)
+    public ComputerPlayer(Board board, IReadOnlyList<Unit> units)
     {
         this.board = board;
         this.units = units;
@@ -126,8 +126,9 @@ public class ComputerPlayer
     int NearestFoeDistance(Unit actor, Tile from)
     {
         int best = int.MaxValue;
-        foreach (Unit u in units)
+        for (int i = 0; i < units.Count; ++i)
         {
+            Unit u = units[i];
             if (u == null || u.IsKO || u.allegiance == actor.allegiance || u.tile == null)
                 continue;
             int d = Mathf.Abs(u.tile.pos.x - from.pos.x) + Mathf.Abs(u.tile.pos.y - from.pos.y);

@@ -12,6 +12,8 @@ public class StateMachine : MonoBehaviour
 
     protected State _currentState;
     protected bool _inTransition;
+    State _pending;
+    bool _hasPending;
 
     public virtual T GetState<T> () where T : State
     {
@@ -28,19 +30,43 @@ public class StateMachine : MonoBehaviour
 
     protected virtual void Transition (State value)
     {
-        if (_currentState == value || _inTransition)
+        // A request made during Exit/Enter is kept (latest wins) and applied right after.
+        if (_inTransition)
+        {
+            _pending = value;
+            _hasPending = true;
             return;
+        }
 
         _inTransition = true;
+        try
+        {
+            State next = value;
+            while (true)
+            {
+                if (next != _currentState)
+                {
+                    if (_currentState != null)
+                        _currentState.Exit(); //Exits from the old state
 
-        if (_currentState != null)
-            _currentState.Exit(); //Exits from the old state
+                    _currentState = next; // changes to the new state
 
-        _currentState = value; // changes to the new state
+                    if (_currentState != null)
+                        _currentState.Enter(); //Enters new state
+                }
 
-        if (_currentState != null)
-            _currentState.Enter(); //Enters new state
-
-        _inTransition = false;
+                if (!_hasPending)
+                    break;
+                next = _pending;
+                _pending = null;
+                _hasPending = false;
+            }
+        }
+        finally
+        {
+            _inTransition = false;
+            _pending = null;
+            _hasPending = false;
+        }
     }
 }

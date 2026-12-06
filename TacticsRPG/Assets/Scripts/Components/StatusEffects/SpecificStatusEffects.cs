@@ -109,7 +109,7 @@ public class RegenStatusEffect : StatusEffect
         // Apply regen healing
         if (_stats.Contains(StatType.HP))
         {
-            int newHP = _stats[StatType.HP] + healPerTurn;
+            int newHP = Mathf.Min(_stats[StatType.HP] + healPerTurn, _stats[StatType.MHP]);
             _stats.SetBase(StatType.HP, newHP);
             
             Debug.Log($"{gameObject.name} recovers {healPerTurn} HP from regen!");
