@@ -6,6 +6,7 @@ public class AbilityTargetState : BattleState
 {
     readonly List<Tile> tiles = new List<Tile>();
     readonly List<Tile> area = new List<Tile>();
+    readonly List<Unit> targets = new List<Unit>();
 
     public override void Enter()
     {
@@ -51,13 +52,8 @@ public class AbilityTargetState : BattleState
     // Only allow confirming when the area holds a unit the ability may affect
     bool HasValidTarget()
     {
-        foreach (Tile t in area)
-        {
-            Unit unit = t.unit;
-            if (turn.ability.CanAffect(turn.actor, unit))
-                return true;
-        }
-        return false;
+        AbilityResolver.GetTargets(board, turn.actor, turn.ability, owner.currentTile, targets);
+        return targets.Count > 0;
     }
 
     void ShowArea()

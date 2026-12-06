@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,16 +16,7 @@ public class InputController : MonoBehaviour
     // Repeater for movement
     Repeater _moveRepeater = new Repeater();
 
-    /*
-     * Whenever our Repeaters report input, 
-     * I will want to share this as an event. 
-     * I will make it static so that other scripts
-     * merely need to know about this class and not its instances. 
-     * We will implement this EventHandler using generics 
-     * so that we can specify the type of EventArgs –
-     * we will use our InfoEventArgs and specify its type as a Point. 
-     * */
-
+    // Static so other scripts only need to know the class, not an instance.
     public static event EventHandler<InfoEventArgs<Point>> moveEvent;
 
     //Event to check which "fire button" is being pressed
@@ -44,106 +33,43 @@ public class InputController : MonoBehaviour
 
     void Awake()
     {
-        // Find input actions - you'll need to create an InputActionAsset
-        if (inputActions != null)
-        {
-            Debug.Log($"InputController: Input Actions asset found: {inputActions.name}");
-            var gameplayMap = inputActions.FindActionMap("Gameplay");
-            if (gameplayMap != null)
-            {
-                Debug.Log("InputController: Gameplay action map found");
-                moveAction = gameplayMap.FindAction("Move");
-                fire1Action = gameplayMap.FindAction("Fire1");
-                fire2Action = gameplayMap.FindAction("Fire2");
-                fire3Action = gameplayMap.FindAction("Fire3");
-                
-                Debug.Log($"InputController: Actions found - Move: {moveAction != null}, Fire1: {fire1Action != null}, Fire2: {fire2Action != null}, Fire3: {fire3Action != null}");
-            }
-            else
-            {
-                Debug.LogError("InputController: Gameplay action map not found in input actions asset!");
-            }
-        }
-        else
-        {
-            Debug.LogWarning("InputController: No Input Actions asset assigned, using programmatic fallback");
-        }
-        
-        // If no InputActionAsset is assigned, create actions programmatically
-        if (moveAction == null)
-        {
-            CreateInputActionsManually();
-        }
-    }
-    
-    void CreateInputActionsManually()
-    {
-        // Create input actions programmatically as fallback
-        moveAction = new InputAction("Move", InputActionType.Value, binding: "<Keyboard>/wasd");
-        moveAction.AddCompositeBinding("2DVector")
-            .With("Up", "<Keyboard>/w")
-            .With("Down", "<Keyboard>/s")
-            .With("Left", "<Keyboard>/a")
-            .With("Right", "<Keyboard>/d");
-        moveAction.AddCompositeBinding("2DVector")
-            .With("Up", "<Keyboard>/upArrow")
-            .With("Down", "<Keyboard>/downArrow")
-            .With("Left", "<Keyboard>/leftArrow")
-            .With("Right", "<Keyboard>/rightArrow");
-            
-        fire1Action = new InputAction("Fire1", InputActionType.Button, binding: "<Keyboard>/space");
-        fire2Action = new InputAction("Fire2", InputActionType.Button, binding: "<Keyboard>/escape");
-        fire3Action = new InputAction("Fire3", InputActionType.Button, binding: "<Keyboard>/tab");
+        Debug.Assert(inputActions != null, "InputController: Input Actions asset not assigned", this);
+        var gameplayMap = inputActions.FindActionMap("Gameplay", true);
+        moveAction = gameplayMap.FindAction("Move", true);
+        fire1Action = gameplayMap.FindAction("Fire1", true);
+        fire2Action = gameplayMap.FindAction("Fire2", true);
+        fire3Action = gameplayMap.FindAction("Fire3", true);
     }
 
     void OnEnable()
     {
-        // Enable actions and subscribe to events
-        moveAction?.Enable();
-        fire1Action?.Enable();
-        fire2Action?.Enable();
-        fire3Action?.Enable();
-        
-        // Subscribe to button events
-        if (fire1Action != null)
-            fire1Action.performed += OnFire1;
-        if (fire2Action != null)
-            fire2Action.performed += OnFire2;
-        if (fire3Action != null)
-            fire3Action.performed += OnFire3;
+        moveAction.Enable();
+        fire1Action.Enable();
+        fire2Action.Enable();
+        fire3Action.Enable();
+        fire1Action.performed += OnFire1;
+        fire2Action.performed += OnFire2;
+        fire3Action.performed += OnFire3;
     }
-    
+
     void OnDisable()
     {
-        // Unsubscribe from events and disable actions
-        if (fire1Action != null)
-            fire1Action.performed -= OnFire1;
-        if (fire2Action != null)
-            fire2Action.performed -= OnFire2;
-        if (fire3Action != null)
-            fire3Action.performed -= OnFire3;
-            
-        moveAction?.Disable();
-        fire1Action?.Disable();
-        fire2Action?.Disable();
-        fire3Action?.Disable();
+        fire1Action.performed -= OnFire1;
+        fire2Action.performed -= OnFire2;
+        fire3Action.performed -= OnFire3;
+        moveAction.Disable();
+        fire1Action.Disable();
+        fire2Action.Disable();
+        fire3Action.Disable();
     }
-    
+
     void Update()
     {
-        // Handle movement with repeater
-        if (moveAction != null)
-        {
-            Vector2 moveInput = moveAction.ReadValue<Vector2>();
-            Point movement = _moveRepeater.Update(moveInput);
-            
-            if (movement.x != 0 || movement.y != 0)
-            {
-                moveEvent?.Invoke(this, new InfoEventArgs<Point>(movement));
-            }
-        }
+        Point movement = _moveRepeater.Update(moveAction.ReadValue<Vector2>());
+        if (movement.x != 0 || movement.y != 0)
+            moveEvent?.Invoke(this, new InfoEventArgs<Point>(movement));
     }
-    
+
     // Fire button event handlers
     void OnFire1(InputAction.CallbackContext context)
     {

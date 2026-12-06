@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class InitBattleState : BattleState
@@ -23,57 +22,18 @@ public class InitBattleState : BattleState
 
     void SpawnTestUnits()
     {
-        // Create unit factory if it doesn't exist
-        UnitFactory factory = UnitFactory.Instance;
-        if (factory == null)
-        {
-            GameObject factoryGO = new GameObject("UnitFactory");
-            factory = factoryGO.AddComponent<UnitFactory>();
-            factory.unitPrefab = owner.heroPrefab;
-            
-            // Load materials from Resources folder
-            factory.allyMaterial = Resources.Load<Material>("Materials/HeroMaterial");
-            factory.enemyMaterial = Resources.Load<Material>("Materials/EnemyMaterial");
-            
-            // If materials not found in Resources, try to find default materials
-            if (factory.allyMaterial == null)
-            {
-                Debug.LogWarning("Hero material not found in Resources/Materials/. Using default material.");
-                // Create a simple colored material as fallback
-                factory.allyMaterial = new Material(Shader.Find("Standard"));
-                factory.allyMaterial.color = Color.blue;
-            }
-            
-            if (factory.enemyMaterial == null)
-            {
-                Debug.LogWarning("Enemy material not found in Resources/Materials/. Using default material.");
-                // Create a simple colored material as fallback
-                factory.enemyMaterial = new Material(Shader.Find("Standard"));
-                factory.enemyMaterial.color = Color.red;
-            }
-        }
-
+        UnitFactory factory = owner.unitFactory;
         // Spawn hero units
         System.Type[] movementTypes = new System.Type[] { typeof(WalkMovement), typeof(FlyMovement), typeof(TeleportMovement) };
         string[] heroNames = { "Hero1", "Hero2", "Hero3" };
         
         for (int i = 0; i < 3; ++i)
         {
-            // Use UnitFactory to create units with proper stats
-            Unit heroUnit = factory.CreateUnit(heroNames[i], factory.GetRandomJob(), Allegiance.Hero);
+            Unit heroUnit = factory.CreateUnit(heroNames[i], factory.GetRandomJob(), Allegiance.Hero, movementTypes[i]);
             
-            // Place on board
             Point p = new Point((int)levelData.tiles[i].x, (int)levelData.tiles[i].z);
             heroUnit.Place(board.GetTile(p));
             heroUnit.Match();
-            
-            // Override movement component for variety
-            Movement currentMovement = heroUnit.GetComponent<Movement>();
-            if (currentMovement != null)
-                DestroyImmediate(currentMovement);
-                
-            Movement newMovement = heroUnit.gameObject.AddComponent(movementTypes[i]) as Movement;
-            // Range and jumpHeight are automatically calculated from stats
             
             owner.AddUnit(heroUnit);
         }
@@ -99,8 +59,8 @@ public class InitBattleState : BattleState
 
     void SpawnEnemyUnits()
     {
-        UnitFactory factory = UnitFactory.Instance;
-        if (factory == null || levelData.tiles.Count < 6) return;
+        UnitFactory factory = owner.unitFactory;
+        if (levelData.tiles.Count < 6) return;
 
         string[] enemyNames = { "Enemy1", "Enemy2" };
         

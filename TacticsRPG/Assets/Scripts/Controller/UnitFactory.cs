@@ -1,15 +1,8 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class UnitFactory : MonoBehaviour
 {
-    public static UnitFactory Instance { get; private set; }
-
-    // Domain reload is disabled: forget the instance from the last play session.
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => Instance = null;
-
     [Header("Prefabs")]
     public GameObject unitPrefab;
     public List<Job> availableJobs = new List<Job>();
@@ -18,20 +11,8 @@ public class UnitFactory : MonoBehaviour
     public Material allyMaterial;
     public Material enemyMaterial;
 
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
-    public Unit CreateUnit(string unitName, Job job, Allegiance allegiance = Allegiance.Hero)
+    // movementType null = WalkMovement
+    public Unit CreateUnit(string unitName, Job job, Allegiance allegiance, System.Type movementType = null)
     {
         GameObject unitGO = Instantiate(unitPrefab);
         unitGO.name = unitName;
@@ -42,13 +23,10 @@ public class UnitFactory : MonoBehaviour
             unit = unitGO.AddComponent<Unit>();
         }
 
-        // Set allegiance
         unit.allegiance = allegiance;
 
-        // Apply material based on allegiance
         SetUnitMaterial(unitGO, allegiance);
 
-        // Add and configure stats
         Stats stats = unitGO.GetComponent<Stats>();
         if (stats == null)
         {
@@ -63,15 +41,13 @@ public class UnitFactory : MonoBehaviour
             rank = unitGO.AddComponent<Rank>();
         rank.Init(1);
 
-        // Add equipment component
         Equipment equipment = unitGO.GetComponent<Equipment>();
         if (equipment == null)
         {
             equipment = unitGO.AddComponent<Equipment>();
         }
 
-        // Add movement component based on job/unit type
-        AddMovementComponent(unitGO, job);
+        SetMovement(unitGO, movementType ?? typeof(WalkMovement));
 
         return unit;
     }
@@ -123,16 +99,17 @@ public class UnitFactory : MonoBehaviour
         stats.SetBase(StatType.CRT, 5);
     }
 
-    void AddMovementComponent(GameObject unit, Job job)
+    // Prefab may already carry a Movement; swap it only if the type differs.
+    static void SetMovement(GameObject unit, System.Type movementType)
     {
-        // Default to walking movement
-        Movement movement = unit.GetComponent<Movement>();
-        if (movement == null)
+        Movement existing = unit.GetComponent<Movement>();
+        if (existing != null)
         {
-            movement = unit.AddComponent<WalkMovement>();
+            if (existing.GetType() == movementType)
+                return;
+            DestroyImmediate(existing);
         }
-
-        // Movement range and jumpHeight are automatically calculated from stats via properties
+        unit.AddComponent(movementType);
     }
 
     public Job GetRandomJob()

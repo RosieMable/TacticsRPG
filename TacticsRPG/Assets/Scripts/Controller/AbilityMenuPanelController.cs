@@ -1,7 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
 public class AbilityMenuPanelController : MonoBehaviour
@@ -18,135 +16,43 @@ public class AbilityMenuPanelController : MonoBehaviour
     List<AbilityMenuEntry> menuEntries = new List<AbilityMenuEntry>(MenuCount);
     public int selection { get; private set; }
 
-    private void Awake()
+    void Awake()
     {
-        //Configure pool manager to generate menu entries
-        if (entryPrefab == null)
-        {
-            Debug.LogError("entryPrefab is null! Make sure to assign the AbilityMenuEntry prefab in the inspector.");
-            return;
-        }
-        
-        if (entryPrefab.GetComponent<AbilityMenuEntry>() == null)
-        {
-            Debug.LogError("entryPrefab does not have an AbilityMenuEntry component! Make sure the prefab has the correct component attached.");
-            return;
-        }
-        
-        bool success = GameObjectPoolController.AddEntry(EntryPoolKey, entryPrefab, MenuCount, int.MaxValue);
-        if (!success)
-        {
-            Debug.LogWarning($"Pool entry '{EntryPoolKey}' already exists or failed to create.");
-        }
-        else
-        {
-            Debug.Log($"Successfully added pool entry '{EntryPoolKey}' with prefab: {entryPrefab.name}");
-        }
+        Debug.Assert(entryPrefab != null && entryPrefab.GetComponent<AbilityMenuEntry>() != null, "entryPrefab must have an AbilityMenuEntry", this);
+        Debug.Assert(titleLabel != null, "titleLabel not assigned", this);
+        Debug.Assert(panel != null, "panel not assigned", this);
+        Debug.Assert(canvas != null, "canvas not assigned", this);
+        GameObjectPoolController.AddEntry(EntryPoolKey, entryPrefab, MenuCount, int.MaxValue);
     }
 
-    //Methods to get and return menu entries to the pool manager
+    // Menu entries come from and return to the pool
     AbilityMenuEntry Dequeue()
     {
-        Poolable p = GameObjectPoolController.Dequeue(EntryPoolKey);
-        if (p == null)
-        {
-            Debug.LogError($"Failed to dequeue poolable object for key: {EntryPoolKey}. Make sure the prefab has been added to the pool.");
-            return null;
-        }
-        
-        AbilityMenuEntry entry = p.GetComponent<AbilityMenuEntry>();
-        if (entry == null)
-        {
-            Debug.LogError($"Pooled object does not have AbilityMenuEntry component. Make sure the prefab has the correct component.");
-            return null;
-        }
-        
-        if (panel == null || panel.transform == null)
-        {
-            Debug.LogError("Panel or panel.transform is null. Make sure the panel is properly assigned in the inspector.");
-            return null;
-        }
-        
+        AbilityMenuEntry entry = GameObjectPoolController.Dequeue(EntryPoolKey).GetComponent<AbilityMenuEntry>();
         entry.transform.SetParent(panel.transform, false);
         entry.transform.localScale = Vector3.one;
-        entry.gameObject.SetActive(true);  // Ensure the pooled object is active
+        entry.gameObject.SetActive(true);
         entry.Reset();
         return entry;
     }
 
-    void Enqueue (AbilityMenuEntry entry)
+    void Enqueue(AbilityMenuEntry entry)
     {
-        if (entry == null)
-        {
-            Debug.LogWarning("Trying to enqueue null AbilityMenuEntry");
-            return;
-        }
-        
-        Poolable p = entry.GetComponent<Poolable>();
-        if (p == null)
-        {
-            Debug.LogError("AbilityMenuEntry does not have a Poolable component");
-            return;
-        }
-        
-        GameObjectPoolController.Enqueue(p);
+        GameObjectPoolController.Enqueue(entry.GetComponent<Poolable>());
     }
 
-    //Method to clear the menu
     void Clear()
     {
         for (int i = menuEntries.Count - 1; i >= 0; i--)
-        {
-            if (menuEntries[i] != null)
-                Enqueue(menuEntries[i]);
-        }
+            Enqueue(menuEntries[i]);
         menuEntries.Clear();
     }
 
-    //Validate all required components are assigned
-    void ValidateComponents()
+    // Panel starts hidden and disabled
+    void Start()
     {
-        bool isValid = true;
-        
-        if (entryPrefab == null)
-        {
-            Debug.LogError("AbilityMenuPanelController: entryPrefab is not assigned!", this);
-            isValid = false;
-        }
-        
-        if (titleLabel == null)
-        {
-            Debug.LogError("AbilityMenuPanelController: titleLabel is not assigned!", this);
-            isValid = false;
-        }
-        
-        if (panel == null)
-        {
-            Debug.LogError("AbilityMenuPanelController: panel is not assigned!", this);
-            isValid = false;
-        }
-        
-        if (canvas == null)
-        {
-            Debug.LogError("AbilityMenuPanelController: canvas is not assigned!", this);
-            isValid = false;
-        }
-        
-        if (isValid)
-        {
-            Debug.Log("AbilityMenuPanelController: All components properly assigned!", this);
-        }
-    }
-
-    //Start - Panel hidden and disabled
-    private void Start()
-    {
-        ValidateComponents();
-        
-        if (panel != null)
-            panel.SetPosition(HideKey, false);
-        if (canvas != null)
-            canvas.SetActive(false);
+        panel.SetPosition(HideKey, false);
+        canvas.SetActive(false);
     }
 
     //Show Menu through game events - Animation to in
@@ -161,36 +67,16 @@ public class AbilityMenuPanelController : MonoBehaviour
     // Menu appears, one entry is always highlighted as Selected
     bool SetSelection(int value)
     {
-        // Check if menuEntries list is empty or index is out of bounds
-        if (menuEntries == null || menuEntries.Count == 0)
-        {
-            Debug.LogWarning("Cannot set selection: menuEntries list is empty");
-            return false;
-        }
-        
-        if (value < 0 || value >= menuEntries.Count)
-        {
-            Debug.LogWarning($"Cannot set selection: index {value} is out of range (0-{menuEntries.Count - 1})");
-            return false;
-        }
-        
-        //Don't select entries that are locked
-        if (menuEntries[value].IsLocked)
+        if (value < 0 || value >= menuEntries.Count || menuEntries[value].IsLocked)
             return false;
 
-        //Deselect the previously selected entry
         if (selection >= 0 && selection < menuEntries.Count)
             menuEntries[selection].IsSelected = false;
 
         selection = value;
-
-        // Select the new entry
-        if(selection >= 0 && selection < menuEntries.Count)
-            menuEntries[selection].IsSelected = true;
-
+        menuEntries[selection].IsSelected = true;
         return true;
     }
-
 
     #region Public Methods
 
@@ -228,35 +114,18 @@ public class AbilityMenuPanelController : MonoBehaviour
         canvas.SetActive(true);
         Clear();
         
-        if (titleLabel != null)
-            titleLabel.text = title;
-        else
-            Debug.LogError("titleLabel is null. Make sure it's assigned in the inspector.");
-            
+        titleLabel.text = title;
+
         for (int i = 0; i < options.Count; ++i)
         {
             AbilityMenuEntry entry = Dequeue();
-            if (entry != null)
-            {
-                entry.Title = options[i];
-                menuEntries.Add(entry);
-            }
-            else
-            {
-                Debug.LogError($"Failed to create menu entry for option: {options[i]}");
-            }
+            entry.Title = options[i];
+            menuEntries.Add(entry);
         }
 
-        // Only set selection if we have menu entries
         if (menuEntries.Count > 0)
-        {
             SetSelection(0);
-        }
-        else
-        {
-            Debug.LogError("No menu entries were created! Check prefab assignments and pool configuration.");
-        }
-        
+
         TogglePos(ShowKey);
     }
 

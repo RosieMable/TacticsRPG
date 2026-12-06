@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +14,9 @@ public class BattleController : StateMachine
     public GameObject heroPrefab;
     public GameObject enemyPrefab;
 
+    [SerializeField] UnitFactory _unitFactory;
+    public UnitFactory unitFactory => _unitFactory;
+
     [Header("Battle Management")]
     public Tile currentTile { get { return board.GetTile(pos); } }
     public TurnOrderController turnOrderController;
@@ -23,11 +25,22 @@ public class BattleController : StateMachine
 
     private void Awake()
     {
-        // Initialize turn order controller
+        if (_unitFactory == null)
+            _unitFactory = GetComponent<UnitFactory>();
+        if (_unitFactory == null)
+            _unitFactory = FindAnyObjectByType<UnitFactory>();
+        if (_unitFactory == null)
+        {
+            _unitFactory = gameObject.AddComponent<UnitFactory>();
+            _unitFactory.unitPrefab = heroPrefab;
+            _unitFactory.allyMaterial = Resources.Load<Material>("Materials/HeroMaterial");
+            _unitFactory.enemyMaterial = Resources.Load<Material>("Materials/EnemyMaterial");
+            Debug.Assert(_unitFactory.allyMaterial != null && _unitFactory.enemyMaterial != null, "Resources/Materials/HeroMaterial and EnemyMaterial required", this);
+        }
+
         if (turnOrderController == null)
             turnOrderController = gameObject.AddComponent<TurnOrderController>();
             
-        // Initialize victory conditions
         if (victoryConditions == null)
             victoryConditions = gameObject.AddComponent<VictoryConditions>();
         if (hud == null)

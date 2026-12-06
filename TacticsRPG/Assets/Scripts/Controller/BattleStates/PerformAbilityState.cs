@@ -7,6 +7,7 @@ using UnityEngine;
 public class PerformAbilityState : BattleState
 {
     const int ExpPerKO = 100;
+    readonly List<Unit> targets = new List<Unit>();
 
     public override void Enter()
     {
@@ -22,16 +23,17 @@ public class PerformAbilityState : BattleState
         Unit actor = turn.actor;
         Ability ability = turn.ability;
 
-        Stats stats = actor.GetComponent<Stats>();
-        if (stats != null && ability.mpCost > 0)
+        Stats stats = actor.stats;
+        if (ability.mpCost > 0)
             stats.SetBase(StatType.MP, stats[StatType.MP] - ability.mpCost);
 
         List<string> results = new List<string>();
-        foreach (Unit target in GetTargets(actor, ability, turn.targetTile))
+        AbilityResolver.GetTargets(board, actor, ability, turn.targetTile, targets);
+        foreach (Unit target in targets)
         {
             bool wasAlive = !target.IsKO;
             int targetLevel = Mathf.Max(1, target.stats[StatType.Level]);
-            results.Add(Resolve(actor, target, ability));
+            results.Add(AbilityResolver.Resolve(actor, target, ability));
             if (wasAlive && target.IsKO && target.allegiance != actor.allegiance)
                 AwardKOExperience(actor, ExpPerKO * targetLevel);
         }
@@ -58,43 +60,5 @@ public class PerformAbilityState : BattleState
             if (u != null && u.allegiance == actor.allegiance && !u.IsKO)
                 allies.Add(u);
         ExperienceManager.AwardExperience(amount, allies);
-    }
-
-    List<Unit> GetTargets(Unit actor, Ability ability, Tile aim)
-    {
-        List<Unit> targets = new List<Unit>();
-        foreach (Tile tile in ability.GetTilesInArea(board, aim.pos))
-        {
-            Unit unit = tile.unit;
-            if (ability.CanAffect(actor, unit))
-                targets.Add(unit);
-        }
-        return targets;
-    }
-
-    // Applies every effect to one target; returns a short result line for the HUD.
-    static string Resolve(Unit actor, Unit target, Ability ability)
-    {
-        List<string> parts = new List<string>();
-        foreach (AbilityEffect effect in ability.effects)
-        {
-            if (effect == null || target.IsKO)
-                continue;
-            if (effect.IsHarmful)
-            {
-                int hitRate = HitRateCalculator.CalculateHitRate(actor, target, ability);
-                if (!HitRateCalculator.RollHit(hitRate))
-                {
-                    parts.Add($"miss ({hitRate}%)");
-                    continue;
-                }
-                parts.Add($"{effect.Apply(actor, target)} dmg");
-            }
-            else
-            {
-                parts.Add($"+{effect.Apply(actor, target)}");
-            }
-        }
-        return $"{target.name} {string.Join(", ", parts)}{(target.IsKO ? " - KO!" : "")}";
     }
 }

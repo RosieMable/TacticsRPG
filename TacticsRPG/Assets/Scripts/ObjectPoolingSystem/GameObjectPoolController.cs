@@ -60,7 +60,6 @@ public class GameObjectPoolController : MonoBehaviour
     {
         if (pools.ContainsKey(key))
         {
-            // Pools live on a DontDestroyOnLoad object: re-adding after a scene reload is fine
             if (pools[key].prefab == prefab)
                 return true;
             Debug.LogWarning($"GameObjectPoolController: Pool key '{key}' already exists!");
@@ -78,13 +77,11 @@ public class GameObjectPoolController : MonoBehaviour
         data.maxCount = maxCount;
         data.pool = new Queue<Poolable>(prepopulate);
 
-        // Add the pool data to the dictionary - this was missing!
         pools[key] = data;
 
         for (int i = 0; i < prepopulate; ++i)
             Enqueue(CreateInstance(key, prefab));
 
-        Debug.Log($"GameObjectPoolController: Successfully added pool '{key}' with {prepopulate} pre-populated objects");
         return true;
     }
 
@@ -131,13 +128,7 @@ public class GameObjectPoolController : MonoBehaviour
         PoolData data = pools[key];
         if (data.pool.Count == 0)
         {
-            Poolable newInstance = CreateInstance(key, data.prefab);
-            if (newInstance == null)
-            {
-                Debug.LogError($"GameObjectPoolController: Failed to create new instance for '{key}'");
-                return null;
-            }
-            return newInstance;
+            return CreateInstance(key, data.prefab);
         }
             
         Poolable obj = data.pool.Dequeue();
@@ -164,14 +155,7 @@ public class GameObjectPoolController : MonoBehaviour
             return null;
         }
 
-        GameObject instance = Instantiate(prefab) as GameObject;
-        if (instance == null)
-        {
-            Debug.LogError($"GameObjectPoolController: Failed to instantiate prefab for '{key}'");
-            return null;
-        }
-
-        Poolable p = instance.AddComponent<Poolable>();
+        Poolable p = Instantiate(prefab).AddComponent<Poolable>();
         p.key = key;
         return p;
     }
