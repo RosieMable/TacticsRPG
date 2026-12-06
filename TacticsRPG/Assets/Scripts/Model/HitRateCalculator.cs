@@ -21,13 +21,13 @@ public static class HitRateCalculator
         // Factor in attacker's accuracy
         if (attackerStats.Contains(StatType.ACC))
         {
-            baseHitRate += attackerStats.GetStatValue(StatType.ACC);
+            baseHitRate += attackerStats[StatType.ACC];
         }
 
         // Factor in target's evasion
         if (targetStats.Contains(StatType.EVA))
         {
-            baseHitRate -= targetStats.GetStatValue(StatType.EVA);
+            baseHitRate -= targetStats[StatType.EVA];
         }
 
         // Factor in facing direction (back attacks are more accurate)

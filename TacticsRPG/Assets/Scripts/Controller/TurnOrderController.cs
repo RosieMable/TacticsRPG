@@ -65,7 +65,7 @@ public class TurnOrderController : MonoBehaviour
         Stats stats = unit.GetComponent<Stats>();
         if (stats != null && stats.Contains(StatType.SPD))
         {
-            return stats.GetStatValue(StatType.SPD);
+            return stats[StatType.SPD];
         }
         return 1; // Default speed
     }

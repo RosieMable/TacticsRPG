@@ -22,7 +22,7 @@ public class PerformAbilityState : BattleState
 
         Stats stats = actor.GetComponent<Stats>();
         if (stats != null && ability.mpCost > 0)
-            stats.SetValue(StatType.MP, stats.GetStatValue(StatType.MP) - ability.mpCost, false);
+            stats.SetBase(StatType.MP, stats[StatType.MP] - ability.mpCost);
 
         List<string> results = new List<string>();
         foreach (Unit target in GetTargets(actor, ability, turn.targetTile))

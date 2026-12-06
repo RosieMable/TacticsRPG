@@ -69,7 +69,7 @@ public class BattleHUD : MonoBehaviour
             }
 
             Stats stats = unit.GetComponent<Stats>();
-            label.text = $"{unit.name} {stats.GetStatValue(StatType.HP)}/{stats.GetStatValue(StatType.MHP)}";
+            label.text = $"{unit.name} {stats[StatType.HP]}/{stats[StatType.MHP]}";
 
             if (cam == null)
                 continue;

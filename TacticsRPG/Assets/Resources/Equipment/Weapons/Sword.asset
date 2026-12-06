@@ -18,6 +18,6 @@ MonoBehaviour:
   itemType: 1
   value: 0
   features:
-  - targetStat: 3
+  - targetStat: 6
     amount: 2
     featureType: 0

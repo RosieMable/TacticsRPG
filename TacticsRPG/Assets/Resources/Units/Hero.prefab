@@ -173,19 +173,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 851b1ad470a98474d938ce2b71502ea5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stats
-  _stats:
-  - _type: 1
-    _baseValue: 1
-    _minValue: 0
-    _maxValue: 20
-  - _type: 8
-    _baseValue: 1
-    _minValue: 1
-    _maxValue: 20
-  - _type: 8
-    _baseValue: 1
-    _minValue: 1
-    _maxValue: 20
+  _stats: []
 --- !u!114 &-9205395269495942403
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -14,10 +14,10 @@ public class StatModifierFeature : Feature
     public override void Apply(GameObject target)
     {
         Stats stats = target.GetComponent<Stats>();
-        if (stats != null && stats.Contains(targetStat))
+        if (stats != null)
         {
-            modifier = new StatModifier(amount, modifierType, this);
-            stats[targetStat].AddModifier(modifier);
+            modifier = new StatModifier(targetStat, amount, modifierType, this);
+            stats.AddModifier(modifier);
         }
     }
 
@@ -26,10 +26,8 @@ public class StatModifierFeature : Feature
         if (modifier != null)
         {
             Stats stats = target.GetComponent<Stats>();
-            if (stats != null && stats.Contains(targetStat))
-            {
-                stats[targetStat].RemoveModifier(modifier);
-            }
+            if (stats != null)
+                stats.RemoveModifier(modifier);
             modifier = null;
         }
     }

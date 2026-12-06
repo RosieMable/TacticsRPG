@@ -94,13 +94,9 @@ public class Equipment : MonoBehaviour
             if (feature.featureType == FeatureType.StatModifier)
             {
                 // Apply stat modifier
-                Stat stat = stats[feature.targetStat];
-                if (stat != null)
-                {
-                    StatModifier modifier = new StatModifier(feature.amount, StatModType.Flat, item);
-                    stat.AddModifier(modifier);
-                    _appliedModifiers[item].Add(modifier);
-                }
+                StatModifier modifier = new StatModifier(feature.targetStat, feature.amount, StatModType.Flat, item);
+                stats.AddModifier(modifier);
+                _appliedModifiers[item].Add(modifier);
             }
         }
     }
@@ -115,15 +111,7 @@ public class Equipment : MonoBehaviour
         if (_appliedModifiers.ContainsKey(item))
         {
             foreach (StatModifier modifier in _appliedModifiers[item])
-            {
-                // Find the stat and remove the specific modifier
-                foreach (StatType statType in System.Enum.GetValues(typeof(StatType)))
-                {
-                    Stat stat = stats[statType];
-                    if (stat != null && stat.RemoveModifier(modifier))
-                        break; // Modifier found and removed
-                }
-            }
+                stats.RemoveModifier(modifier);
             _appliedModifiers.Remove(item);
         }
     }

@@ -31,7 +31,7 @@ public class ComputerPlayer
     {
         List<Tile> moveTiles = canMove ? GetMoveTiles(actor) : new List<Tile> { actor.tile };
         Stats stats = actor.GetComponent<Stats>();
-        int mp = stats != null ? stats.GetStatValue(StatType.MP) : 0;
+        int mp = stats != null ? stats[StatType.MP] : 0;
 
         AIPlan best = null;
         foreach (Tile moveTile in moveTiles)
@@ -92,7 +92,7 @@ public class ComputerPlayer
             if (!ability.CanAffect(actor, target))
                 continue;
             Stats ts = target.GetComponent<Stats>();
-            int hp = ts != null ? ts.GetStatValue(StatType.HP) : 0;
+            int hp = ts != null ? ts[StatType.HP] : 0;
 
             foreach (AbilityEffect effect in ability.effects)
             {

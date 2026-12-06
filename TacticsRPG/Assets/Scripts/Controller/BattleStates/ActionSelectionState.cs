@@ -16,7 +16,7 @@ public class ActionSelectionState : BaseAbilityMenuState
     public static bool CanAfford(Unit unit, Ability ability)
     {
         Stats stats = unit.GetComponent<Stats>();
-        return stats != null && stats.GetStatValue(StatType.MP) >= ability.mpCost;
+        return stats != null && stats[StatType.MP] >= ability.mpCost;
     }
 
     protected override void LoadMenu()

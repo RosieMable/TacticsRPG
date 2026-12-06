@@ -40,15 +40,15 @@ public partial class Job : ScriptableObject
         if (stats == null) return;
 
         // Set base stats for this job
-        stats.SetBaseValue(StatType.HP, baseHP);
-        stats.SetBaseValue(StatType.MP, baseMP);
-        stats.SetBaseValue(StatType.ATK, baseATK);
-        stats.SetBaseValue(StatType.DEF, baseDEF);
-        stats.SetBaseValue(StatType.INT, baseINT);
-        stats.SetBaseValue(StatType.RES, baseRES);
-        stats.SetBaseValue(StatType.SPD, baseSPD);
-        stats.SetBaseValue(StatType.MOV, baseMOV);
-        stats.SetBaseValue(StatType.JMP, baseJMP);
+        stats.SetBase(StatType.HP, baseHP);
+        stats.SetBase(StatType.MP, baseMP);
+        stats.SetBase(StatType.ATK, baseATK);
+        stats.SetBase(StatType.DEF, baseDEF);
+        stats.SetBase(StatType.INT, baseINT);
+        stats.SetBase(StatType.RES, baseRES);
+        stats.SetBase(StatType.SPD, baseSPD);
+        stats.SetBase(StatType.MOV, baseMOV);
+        stats.SetBase(StatType.JMP, baseJMP);
     }
 
     public bool CanGrowStat(StatType statType)

@@ -91,31 +91,31 @@ public class UnitFactory : MonoBehaviour
     void ConfigureStats(Stats stats, Job job)
     {
         // Initialize basic stats
-        stats.AddStat(StatType.Level, 1);
-        stats.AddStat(StatType.EXP, 0);
+        stats.SetBase(StatType.Level, 1);
+        stats.SetBase(StatType.EXP, 0);
         
-        // Default stats; Job.ApplyToUnit only overwrites values, so the Stat objects must exist first
-        stats.AddStat(StatType.HP, 20);
-        stats.AddStat(StatType.MP, 10);
-        stats.AddStat(StatType.ATK, 5);
-        stats.AddStat(StatType.DEF, 5);
-        stats.AddStat(StatType.INT, 5);
-        stats.AddStat(StatType.RES, 5);
-        stats.AddStat(StatType.SPD, 5);
-        stats.AddStat(StatType.MOV, 3);
-        stats.AddStat(StatType.JMP, 1);
+        // Defaults; Job.ApplyToUnit overwrites job-defined values
+        stats.SetBase(StatType.HP, 20);
+        stats.SetBase(StatType.MP, 10);
+        stats.SetBase(StatType.ATK, 5);
+        stats.SetBase(StatType.DEF, 5);
+        stats.SetBase(StatType.INT, 5);
+        stats.SetBase(StatType.RES, 5);
+        stats.SetBase(StatType.SPD, 5);
+        stats.SetBase(StatType.MOV, 3);
+        stats.SetBase(StatType.JMP, 1);
 
         if (job != null)
             job.ApplyToUnit(stats.gameObject);
 
         // Battle starts at full HP/MP
-        stats.AddStat(StatType.MHP, stats.GetStatValue(StatType.HP));
-        stats.AddStat(StatType.MMP, stats.GetStatValue(StatType.MP));
+        stats.SetBase(StatType.MHP, stats[StatType.HP]);
+        stats.SetBase(StatType.MMP, stats[StatType.MP]);
 
         // Secondary stats (HitRateCalculator: 75 + ACC - EVA)
-        stats.AddStat(StatType.ACC, 10);
-        stats.AddStat(StatType.EVA, 10);
-        stats.AddStat(StatType.CRT, 5);
+        stats.SetBase(StatType.ACC, 10);
+        stats.SetBase(StatType.EVA, 10);
+        stats.SetBase(StatType.CRT, 5);
     }
 
     void AddMovementComponent(GameObject unit, Job job)

@@ -26,6 +26,9 @@ public class StatPanelController : MonoBehaviour
 
     public void DisplayUnit(Unit unit)
     {
+        if (currentStats != null)
+            currentStats.Changed -= OnStatChanged;
+
         currentUnit = unit;
         currentStats = unit != null ? unit.GetComponent<Stats>() : null;
         
@@ -35,29 +38,14 @@ public class StatPanelController : MonoBehaviour
         if (unit != null && currentStats != null)
         {
             UpdateDisplay();
-            
-            // Subscribe to stat changes
-            if (currentStats.Contains(StatType.HP))
-                currentStats[StatType.HP].changed += OnStatChanged;
-            if (currentStats.Contains(StatType.MP))
-                currentStats[StatType.MP].changed += OnStatChanged;
-            if (currentStats.Contains(StatType.EXP))
-                currentStats[StatType.EXP].changed += OnStatChanged;
+            currentStats.Changed += OnStatChanged;
         }
     }
 
     public void Hide()
     {
         if (currentStats != null)
-        {
-            // Unsubscribe from stat changes
-            if (currentStats.Contains(StatType.HP))
-                currentStats[StatType.HP].changed -= OnStatChanged;
-            if (currentStats.Contains(StatType.MP))
-                currentStats[StatType.MP].changed -= OnStatChanged;
-            if (currentStats.Contains(StatType.EXP))
-                currentStats[StatType.EXP].changed -= OnStatChanged;
-        }
+            currentStats.Changed -= OnStatChanged;
 
         currentUnit = null;
         currentStats = null;
@@ -76,27 +64,25 @@ public class StatPanelController : MonoBehaviour
 
         // Update level
         if (levelText != null && currentStats.Contains(StatType.Level))
-            levelText.text = "LV " + currentStats.GetStatValue(StatType.Level);
+            levelText.text = "LV " + currentStats[StatType.Level];
 
         // Update HP
         if (hpText != null && currentStats.Contains(StatType.HP))
         {
-            Stat hp = currentStats[StatType.HP];
-            hpText.text = $"HP: {hp.value}/{currentStats.GetStatValue(StatType.MHP)}";
+            hpText.text = $"HP: {currentStats[StatType.HP]}/{currentStats[StatType.MHP]}";
         }
 
         // Update MP
         if (mpText != null && currentStats.Contains(StatType.MP))
         {
-            Stat mp = currentStats[StatType.MP];
-            mpText.text = $"MP: {mp.value}/{currentStats.GetStatValue(StatType.MMP)}";
+            mpText.text = $"MP: {currentStats[StatType.MP]}/{currentStats[StatType.MMP]}";
         }
 
         // Update EXP
         if (expText != null && currentStats.Contains(StatType.EXP))
         {
-            int exp = currentStats.GetStatValue(StatType.EXP);
-            int level = currentStats.GetStatValue(StatType.Level);
+            int exp = currentStats[StatType.EXP];
+            int level = currentStats[StatType.Level];
             int expNeeded = 100 * (level + 1); // Simple formula
             expText.text = $"EXP: {exp}/{expNeeded}";
         }
@@ -108,7 +94,7 @@ public class StatPanelController : MonoBehaviour
         }
     }
 
-    void OnStatChanged(object sender, StatChangedEventArgs e)
+    void OnStatChanged(Stats sender, StatType type, int oldValue, int newValue)
     {
         UpdateDisplay();
     }

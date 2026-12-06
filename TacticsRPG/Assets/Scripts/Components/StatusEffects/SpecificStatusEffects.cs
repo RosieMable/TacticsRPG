@@ -20,9 +20,8 @@ public class PoisonStatusEffect : StatusEffect
         // Apply poison damage
         if (_stats.Contains(StatType.HP))
         {
-            Stat hp = _stats[StatType.HP];
-            int newHP = Mathf.Max(0, hp.value - damagePerTurn);
-            hp.SetBaseValue(newHP);
+            int newHP = Mathf.Max(0, _stats[StatType.HP] - damagePerTurn);
+            _stats.SetBase(StatType.HP, newHP);
             
             Debug.Log($"{gameObject.name} takes {damagePerTurn} poison damage!");
             
@@ -88,7 +87,7 @@ public class KOStatusEffect : StatusEffect
         // Set HP to 0 and disable the unit
         if (_stats.Contains(StatType.HP))
         {
-            _stats[StatType.HP].SetBaseValue(0);
+            _stats.SetBase(StatType.HP, 0);
         }
         
         // Disable unit visually
@@ -120,9 +119,8 @@ public class RegenStatusEffect : StatusEffect
         // Apply regen healing
         if (_stats.Contains(StatType.HP))
         {
-            Stat hp = _stats[StatType.HP];
-            int newHP = Mathf.Min(hp.maxValue, hp.value + healPerTurn);
-            hp.SetBaseValue(newHP);
+            int newHP = _stats[StatType.HP] + healPerTurn;
+            _stats.SetBase(StatType.HP, newHP);
             
             Debug.Log($"{gameObject.name} recovers {healPerTurn} HP from regen!");
         }

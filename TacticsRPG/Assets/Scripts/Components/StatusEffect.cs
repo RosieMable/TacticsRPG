@@ -35,28 +35,19 @@ public class StatusEffect : MonoBehaviour
     protected virtual void RemoveEffect()
     {
         // Remove all stat modifiers
-        foreach (var modifier in _modifiers)
+        if (_stats != null)
         {
-            // Find which stat has this modifier and remove it
-            foreach (StatType statType in System.Enum.GetValues(typeof(StatType)))
-            {
-                if (_stats.Contains(statType))
-                {
-                    _stats[statType].RemoveModifier(modifier);
-                }
-            }
+            for (int i = 0; i < _modifiers.Count; ++i)
+                _stats.RemoveModifier(_modifiers[i]);
         }
         _modifiers.Clear();
     }
 
     protected void AddStatModifier(StatType statType, int value, StatModType modType = StatModType.Flat)
     {
-        if (_stats.Contains(statType))
-        {
-            var modifier = new StatModifier(value, modType, this);
-            _stats[statType].AddModifier(modifier);
-            _modifiers.Add(modifier);
-        }
+        var modifier = new StatModifier(statType, value, modType, this);
+        _stats.AddModifier(modifier);
+        _modifiers.Add(modifier);
     }
 
     public virtual void OnTurnStart()

@@ -15,14 +15,13 @@ public abstract class AbilityEffect : ScriptableObject
     protected static int Get(Unit unit, StatType type)
     {
         Stats stats = unit.GetComponent<Stats>();
-        return stats != null ? stats.GetStatValue(type) : 0;
+        return stats != null ? stats[type] : 0;
     }
 
-    // Writes through Stats so both the raw value and the Stat object (UI events) update.
     protected static void Set(Unit unit, StatType type, int value)
     {
         Stats stats = unit.GetComponent<Stats>();
         if (stats != null)
-            stats.SetValue(type, value, false);
+            stats.SetBase(type, value);
     }
 }

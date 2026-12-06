@@ -1,172 +1,145 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
+// Single source of truth for a unit's stats. Effective value = base + modifiers, clamped.
 public class Stats : MonoBehaviour
 {
-    [SerializeField] List<Stat> _stats = new List<Stat>();
-    Dictionary<StatType, Stat> _statDict = new Dictionary<StatType, Stat>();
-    
-    // Tutorial-based array approach for compatibility
-    int[] _data = new int[(int)StatType.Count];
-    
-    // Cached notification strings for performance
-    static Dictionary<StatType, string> _willChangeNotifications = new Dictionary<StatType, string>();
-    static Dictionary<StatType, string> _didChangeNotifications = new Dictionary<StatType, string>();
+    // Inspector-authored starting values; copied into _stats in Awake.
+    [FormerlySerializedAs("_stats")]
+    [SerializeField] List<Stat> _initial = new List<Stat>();
+
+    readonly Stat[] _stats = new Stat[(int)StatType.Count];
+
+    // Raised before a base-value change that allows exceptions; handlers may add ValueModifiers.
+    public event Action<Stats, StatType, ValueChangeException> WillChange;
+    // Raised whenever the effective value changes (base or modifier). Args: stats, type, old, new.
+    public event Action<Stats, StatType, int, int> Changed;
+
+    // Temporary (Phase 2 removes): NotificationCenter keys used by Rank / TestLevelGrowth.
+    static readonly string[] _willChangeNotifications = BuildNames("WillChange");
+    static readonly string[] _didChangeNotifications = BuildNames("DidChange");
+
+    static string[] BuildNames(string suffix)
+    {
+        string[] names = new string[(int)StatType.Count];
+        for (int i = 0; i < names.Length; ++i)
+            names[i] = string.Format("Stats.{0}{1}", (StatType)i, suffix);
+        return names;
+    }
 
     void Awake()
     {
-        // Initialize the dictionary for faster lookups
-        for (int i = 0; i < _stats.Count; ++i)
+        for (int i = 0; i < _initial.Count; ++i)
         {
-            _statDict[_stats[i].type] = _stats[i];
-            // Sync with array data
-            _data[(int)_stats[i].type] = _stats[i].baseValue;
+            Stat s = _initial[i];
+            if (s != null && _stats[(int)s.type] == null)
+                _stats[(int)s.type] = s;
         }
     }
 
-    public Stat this[StatType type]
+    // Effective value (base + modifiers, clamped); 0 if the stat does not exist.
+    public int this[StatType type]
     {
         get
         {
-            if (_statDict.ContainsKey(type))
-                return _statDict[type];
-            return null;
+            Stat s = _stats[(int)type];
+            return s != null ? s.value : 0;
         }
-    }
-    
-    // Tutorial-based indexer for int values
-    public int GetStatValue(StatType s)
-    {
-        return _data[(int)s];
-    }
-    
-    public void SetStatValue(StatType s, int value)
-    {
-        SetValue(s, value, true);
     }
 
     public bool Contains(StatType type)
     {
-        return _statDict.ContainsKey(type);
+        return _stats[(int)type] != null;
     }
 
-    public void AddStat(StatType type, int baseValue)
+    public int GetBase(StatType type)
     {
-        var stat = new Stat(type, baseValue);
-        _stats.Add(stat);
-        _statDict[type] = stat;
-        _data[(int)type] = baseValue;
+        Stat s = _stats[(int)type];
+        return s != null ? s.baseValue : 0;
     }
 
-    // Helper methods for common operations (legacy compatibility)
-    public int GetStatValueComplex(StatType type)
+    // Creates the stat on demand.
+    public void SetBase(StatType type, int value, bool allowExceptions = false)
     {
-        Stat stat = this[type];
-        return stat != null ? stat.value : _data[(int)type];
+        Stat stat = GetOrCreate(type);
+        int oldBase = stat.baseValue;
+        if (oldBase == value)
+            return;
+
+        int oldValue = stat.value;
+
+        if (allowExceptions)
+        {
+            ValueChangeException exc = new ValueChangeException(oldBase, value);
+
+            if (WillChange != null)
+                WillChange(this, type, exc);
+            this.PostNotification(WillChangeNotification(type), exc);
+
+            value = Mathf.FloorToInt(exc.GetModifiedValue());
+
+            if (exc.toggle == false || value == oldBase)
+                return;
+        }
+
+        stat.SetBase(value);
+        NotifyIfChanged(type, stat, oldValue);
     }
-    
-    // Tutorial-based notification methods
+
+    public void AddModifier(StatModifier modifier)
+    {
+        Stat stat = GetOrCreate(modifier.stat);
+        int oldValue = stat.value;
+        stat.AddModifier(modifier);
+        NotifyIfChanged(modifier.stat, stat, oldValue);
+    }
+
+    public bool RemoveModifier(StatModifier modifier)
+    {
+        Stat stat = _stats[(int)modifier.stat];
+        if (stat == null)
+            return false;
+
+        int oldValue = stat.value;
+        if (!stat.RemoveModifier(modifier))
+            return false;
+
+        NotifyIfChanged(modifier.stat, stat, oldValue);
+        return true;
+    }
+
+    Stat GetOrCreate(StatType type)
+    {
+        Stat s = _stats[(int)type];
+        if (s == null)
+        {
+            s = new Stat(type, 0);
+            _stats[(int)type] = s;
+        }
+        return s;
+    }
+
+    void NotifyIfChanged(StatType type, Stat stat, int oldValue)
+    {
+        int newValue = stat.value;
+        if (newValue == oldValue)
+            return;
+
+        if (Changed != null)
+            Changed(this, type, oldValue, newValue);
+        this.PostNotification(DidChangeNotification(type), oldValue);
+    }
+
+    // Temporary (Phase 2 removes).
     public static string WillChangeNotification(StatType type)
     {
-        if (!_willChangeNotifications.ContainsKey(type))
-            _willChangeNotifications.Add(type, string.Format("Stats.{0}WillChange", type.ToString()));
-        return _willChangeNotifications[type];
+        return _willChangeNotifications[(int)type];
     }
 
     public static string DidChangeNotification(StatType type)
     {
-        if (!_didChangeNotifications.ContainsKey(type))
-            _didChangeNotifications.Add(type, string.Format("Stats.{0}DidChange", type.ToString()));
-        return _didChangeNotifications[type];
-    }
-
-    public void SetValue(StatType type, int value, bool allowExceptions)
-    {
-        int oldValue = _data[(int)type];
-        if (oldValue == value)
-            return;
-
-        if (allowExceptions)
-        {
-            // Allow exceptions to the rule here
-            ValueChangeException exc = new ValueChangeException(oldValue, value);
-
-            // The notification is unique per stat type
-            this.PostNotification(WillChangeNotification(type), exc);
-
-            // Did anything modify the value?
-            value = Mathf.FloorToInt(exc.GetModifiedValue());
-
-            // Did something nullify the change?
-            if (exc.toggle == false || value == oldValue)
-                return;
-        }
-
-        _data[(int)type] = value;
-        
-        // Update Stat object if it exists
-        if (_statDict.ContainsKey(type))
-        {
-            _statDict[type].SetBaseValue(value);
-        }
-        
-        this.PostNotification(DidChangeNotification(type), oldValue);
-    }
-
-    public void SetBaseValue(StatType type, int value)
-    {
-        SetValue(type, value, false);
-    }
-
-    // Experience and leveling system
-    public void AddExperience(int amount)
-    {
-        Stat exp = this[StatType.EXP];
-        Stat level = this[StatType.Level];
-        
-        if (exp != null && level != null)
-        {
-            int currentExp = exp.value;
-            int currentLevel = level.value;
-            
-            exp.SetBaseValue(currentExp + amount);
-            
-            // Check for level up (simple formula: 100 * level EXP needed)
-            int expNeededForNextLevel = 100 * (currentLevel + 1);
-            if (exp.value >= expNeededForNextLevel)
-            {
-                LevelUp();
-            }
-        }
-    }
-
-    void LevelUp()
-    {
-        Stat level = this[StatType.Level];
-        if (level != null)
-        {
-            level.SetBaseValue(level.value + 1);
-            
-            // Increase stats on level up (basic implementation)
-            IncreaseRandomStats();
-        }
-    }
-
-    void IncreaseRandomStats()
-    {
-        // Simple stat growth - in a real game you'd have job-based growth rates
-        StatType[] growthStats = { StatType.HP, StatType.MP, StatType.ATK, StatType.DEF, StatType.INT, StatType.RES, StatType.SPD };
-        
-        foreach (StatType statType in growthStats)
-        {
-            Stat stat = this[statType];
-            if (stat != null && UnityEngine.Random.Range(0f, 1f) < 0.5f) // 50% chance to grow
-            {
-                int growth = UnityEngine.Random.Range(1, 4); // 1-3 points growth
-                stat.SetBaseValue(stat.baseValue + growth);
-            }
-        }
+        return _didChangeNotifications[(int)type];
     }
 }

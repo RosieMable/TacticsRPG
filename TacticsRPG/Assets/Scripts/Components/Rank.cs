@@ -12,13 +12,13 @@ public class Rank : MonoBehaviour
     #region Fields / Properties
     public int LVL
     {
-        get { return stats.GetStatValue(StatType.Level); }
+        get { return stats[StatType.Level]; }
     }
 
     public int EXP
     {
-        get { return stats.GetStatValue(StatType.EXP); }
-        set { stats.SetStatValue(StatType.EXP, value); }
+        get { return stats[StatType.EXP]; }
+        set { stats.SetBase(StatType.EXP, value, true); }
     }
 
     public float LevelPercent
@@ -67,7 +67,7 @@ public class Rank : MonoBehaviour
 
     void OnExpDidChange(object sender, object args)
     {
-        stats.SetValue(StatType.Level, LevelForExperience(EXP), false);
+        stats.SetBase(StatType.Level, LevelForExperience(EXP));
     }
     #endregion
 
@@ -92,8 +92,8 @@ public class Rank : MonoBehaviour
     #region Public Methods
     public void Init(int level)
     {
-        stats.SetValue(StatType.Level, level, false);
-        stats.SetValue(StatType.EXP, ExperienceForLevel(level), false);
+        stats.SetBase(StatType.Level, level);
+        stats.SetBase(StatType.EXP, ExperienceForLevel(level));
     }
     #endregion
 }
