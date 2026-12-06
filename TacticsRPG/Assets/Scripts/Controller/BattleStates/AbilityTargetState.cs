@@ -56,7 +56,7 @@ public class AbilityTargetState : BattleState
     {
         foreach (Tile t in area)
         {
-            Unit unit = t.content != null ? t.content.GetComponent<Unit>() : null;
+            Unit unit = t.unit;
             if (turn.ability.CanAffect(turn.actor, unit))
                 return true;
         }

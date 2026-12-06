@@ -55,9 +55,18 @@ public class BattleController : StateMachine
     public Turn turn = new Turn();
     public List<Unit> units = new List<Unit>();
 
+    // Single registration point: list, turn order, KO removal.
+    public void AddUnit(Unit unit)
+    {
+        units.Add(unit);
+        turnOrderController.AddUnit(unit);
+        unit.KnockedOut += RemoveUnit;
+    }
+
     // Dead units leave the battle entirely (list, turn order, board, scene)
     public void RemoveUnit(Unit unit)
     {
+        unit.KnockedOut -= RemoveUnit;
         units.Remove(unit);
         turnOrderController.RemoveUnit(unit);
         if (unit.tile != null && unit.tile.content == unit.gameObject)

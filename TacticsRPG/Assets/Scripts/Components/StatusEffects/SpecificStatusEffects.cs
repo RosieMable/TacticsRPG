@@ -24,12 +24,7 @@ public class PoisonStatusEffect : StatusEffect
             _stats.SetBase(StatType.HP, newHP);
             
             Debug.Log($"{gameObject.name} takes {damagePerTurn} poison damage!");
-            
-            if (newHP <= 0)
-            {
-                // Add KO status
-                gameObject.AddComponent<KOStatusEffect>();
-            }
+            // HP reaching 0 triggers Unit.KnockOut via Stats.Changed
         }
     }
 }
@@ -84,12 +79,7 @@ public class KOStatusEffect : StatusEffect
         duration = -1; // Permanent until revived
         removeOnBattleEnd = false;
         
-        // Set HP to 0 and disable the unit
-        if (_stats.Contains(StatType.HP))
-        {
-            _stats.SetBase(StatType.HP, 0);
-        }
-        
+        // Visual marker only; Unit.KnockOut owns the KO state
         // Disable unit visually
         var renderers = GetComponentsInChildren<Renderer>();
         foreach (var renderer in renderers)

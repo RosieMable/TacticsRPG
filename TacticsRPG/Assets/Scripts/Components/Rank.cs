@@ -47,26 +47,29 @@ public class Rank : MonoBehaviour
 
     void OnEnable()
     {
-        this.AddObserver(OnExpWillChange, Stats.WillChangeNotification(StatType.EXP));
-        this.AddObserver(OnExpDidChange, Stats.DidChangeNotification(StatType.EXP));
+        stats.WillChange += OnWillChange;
+        stats.Changed += OnChanged;
     }
 
     void OnDisable()
     {
-        this.RemoveObserver(OnExpWillChange, Stats.WillChangeNotification(StatType.EXP));
-        this.RemoveObserver(OnExpDidChange, Stats.DidChangeNotification(StatType.EXP));
+        stats.WillChange -= OnWillChange;
+        stats.Changed -= OnChanged;
     }
     #endregion
 
-    #region Notification Handlers
-    void OnExpWillChange(object sender, object args)
+    #region Event Handlers
+    void OnWillChange(Stats sender, StatType type, ValueChangeException vce)
     {
-        ValueChangeException vce = args as ValueChangeException;
+        if (type != StatType.EXP)
+            return;
         vce.AddModifier(new ClampValueModifier(int.MaxValue, EXP, maxExperience));
     }
 
-    void OnExpDidChange(object sender, object args)
+    void OnChanged(Stats sender, StatType type, int oldValue, int newValue)
     {
+        if (type != StatType.EXP)
+            return;
         stats.SetBase(StatType.Level, LevelForExperience(EXP));
     }
     #endregion

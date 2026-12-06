@@ -17,18 +17,6 @@ public class Stats : MonoBehaviour
     // Raised whenever the effective value changes (base or modifier). Args: stats, type, old, new.
     public event Action<Stats, StatType, int, int> Changed;
 
-    // Temporary (Phase 2 removes): NotificationCenter keys used by Rank / TestLevelGrowth.
-    static readonly string[] _willChangeNotifications = BuildNames("WillChange");
-    static readonly string[] _didChangeNotifications = BuildNames("DidChange");
-
-    static string[] BuildNames(string suffix)
-    {
-        string[] names = new string[(int)StatType.Count];
-        for (int i = 0; i < names.Length; ++i)
-            names[i] = string.Format("Stats.{0}{1}", (StatType)i, suffix);
-        return names;
-    }
-
     void Awake()
     {
         for (int i = 0; i < _initial.Count; ++i)
@@ -76,7 +64,6 @@ public class Stats : MonoBehaviour
 
             if (WillChange != null)
                 WillChange(this, type, exc);
-            this.PostNotification(WillChangeNotification(type), exc);
 
             value = Mathf.FloorToInt(exc.GetModifiedValue());
 
@@ -129,17 +116,5 @@ public class Stats : MonoBehaviour
 
         if (Changed != null)
             Changed(this, type, oldValue, newValue);
-        this.PostNotification(DidChangeNotification(type), oldValue);
-    }
-
-    // Temporary (Phase 2 removes).
-    public static string WillChangeNotification(StatType type)
-    {
-        return _willChangeNotifications[(int)type];
-    }
-
-    public static string DidChangeNotification(StatType type)
-    {
-        return _didChangeNotifications[(int)type];
     }
 }

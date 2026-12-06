@@ -21,8 +21,6 @@ public class DamageAbilityEffect : AbilityEffect
         int damage = Predict(attacker, target);
         int hp = Mathf.Max(0, Get(target, StatType.HP) - damage);
         Set(target, StatType.HP, hp);
-        if (hp == 0)
-            target.KnockOut();
         return damage;
     }
 }

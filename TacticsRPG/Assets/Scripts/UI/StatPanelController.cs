@@ -24,6 +24,11 @@ public class StatPanelController : MonoBehaviour
             panel.SetActive(false);
     }
 
+    void OnDisable()
+    {
+        Hide();
+    }
+
     public void DisplayUnit(Unit unit)
     {
         if (currentStats != null)
@@ -83,7 +88,7 @@ public class StatPanelController : MonoBehaviour
         {
             int exp = currentStats[StatType.EXP];
             int level = currentStats[StatType.Level];
-            int expNeeded = 100 * (level + 1); // Simple formula
+            int expNeeded = Rank.ExperienceForLevel(level + 1);
             expText.text = $"EXP: {exp}/{expNeeded}";
         }
 

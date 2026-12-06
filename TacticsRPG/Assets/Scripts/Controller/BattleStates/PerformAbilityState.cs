@@ -28,8 +28,6 @@ public class PerformAbilityState : BattleState
         foreach (Unit target in GetTargets(actor, ability, turn.targetTile))
         {
             results.Add(Resolve(actor, target, ability));
-            if (target.IsKO)
-                owner.RemoveUnit(target);
         }
 
         string summary = results.Count > 0 ? string.Join("\n", results) : "no target";
@@ -51,7 +49,7 @@ public class PerformAbilityState : BattleState
         List<Unit> targets = new List<Unit>();
         foreach (Tile tile in ability.GetTilesInArea(board, aim.pos))
         {
-            Unit unit = tile.content != null ? tile.content.GetComponent<Unit>() : null;
+            Unit unit = tile.unit;
             if (ability.CanAffect(actor, unit))
                 targets.Add(unit);
         }

@@ -4,18 +4,6 @@ using System.Collections.Generic;
 
 public class TestLevelGrowth : MonoBehaviour 
 {
-    void OnEnable()
-    {
-        this.AddObserver(OnLevelChange, Stats.DidChangeNotification(StatType.Level));
-        this.AddObserver(OnExperienceException, Stats.WillChangeNotification(StatType.EXP));
-    }
-
-    void OnDisable()
-    {
-        this.RemoveObserver(OnLevelChange, Stats.DidChangeNotification(StatType.Level));
-        this.RemoveObserver(OnExperienceException, Stats.WillChangeNotification(StatType.EXP));
-    }
-
     void Start() 
     {
         VerifyLevelToExperienceCalculations();
@@ -70,8 +58,10 @@ public class TestLevelGrowth : MonoBehaviour
         for (int i = 0; i < names.Length; ++i)
         {
             GameObject obj = new GameObject(names[i]);
-            obj.AddComponent<Stats>();
+            Stats stats = obj.AddComponent<Stats>();
             Rank rank = obj.AddComponent<Rank>();
+            stats.Changed += OnLevelChange;
+            stats.WillChange += OnExperienceException;
             
             // Initialize with random levels between 1 and 10
             int randomLevel = Random.Range(1, 11);
@@ -84,32 +74,24 @@ public class TestLevelGrowth : MonoBehaviour
         return party;
     }
 
-    void OnLevelChange(object sender, object args)
+    void OnLevelChange(Stats sender, StatType type, int oldValue, int newValue)
     {
-        GameObject obj = sender as GameObject;
-        if (obj != null)
-        {
-            Rank rank = obj.GetComponent<Rank>();
-            if (rank != null)
-            {
-                Debug.Log(string.Format("{0} leveled up to {1}! (EXP: {2})", obj.name, rank.LVL, rank.EXP));
-            }
-        }
+        if (type != StatType.Level)
+            return;
+        Rank rank = sender.GetComponent<Rank>();
+        if (rank != null)
+            Debug.Log(string.Format("{0} leveled up to {1}! (EXP: {2})", sender.name, rank.LVL, rank.EXP));
     }
 
-    void OnExperienceException(object sender, object args)
+    void OnExperienceException(Stats sender, StatType type, ValueChangeException vce)
     {
-        GameObject obj = sender as GameObject;
-        ValueChangeException vce = args as ValueChangeException;
-        
-        if (obj != null && vce != null)
+        if (type != StatType.EXP)
+            return;
+        // Example: Add a 2x experience modifier
+        if (Random.Range(0f, 1f) < 0.3f) // 30% chance
         {
-            // Example: Add a 2x experience modifier
-            if (Random.Range(0f, 1f) < 0.3f) // 30% chance
-            {
-                vce.AddModifier(new MultValueModifier(0, 2f));
-                Debug.Log(string.Format("{0} received 2x experience bonus!", obj.name));
-            }
+            vce.AddModifier(new MultValueModifier(0, 2f));
+            Debug.Log(string.Format("{0} received 2x experience bonus!", sender.name));
         }
     }
 }

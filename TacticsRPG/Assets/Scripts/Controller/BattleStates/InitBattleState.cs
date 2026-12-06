@@ -74,8 +74,7 @@ public class InitBattleState : BattleState
             Movement newMovement = heroUnit.gameObject.AddComponent(movementTypes[i]) as Movement;
             // Range and jumpHeight are automatically calculated from stats
             
-            units.Add(heroUnit);
-            owner.turnOrderController.AddUnit(heroUnit);
+            owner.AddUnit(heroUnit);
         }
 
         // Spawn some enemy units
@@ -99,8 +98,7 @@ public class InitBattleState : BattleState
             enemyUnit.Place(board.GetTile(p));
             enemyUnit.Match();
             
-            units.Add(enemyUnit);
-            owner.turnOrderController.AddUnit(enemyUnit);
+            owner.AddUnit(enemyUnit);
         }
     }
 }

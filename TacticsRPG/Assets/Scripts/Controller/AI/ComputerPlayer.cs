@@ -119,7 +119,7 @@ public class ComputerPlayer
     {
         if (tile == moveTile)
             return actor;
-        Unit unit = tile.content != null ? tile.content.GetComponent<Unit>() : null;
+        Unit unit = tile.unit;
         return unit == actor ? null : unit;
     }
 

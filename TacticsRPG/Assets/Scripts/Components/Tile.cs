@@ -18,6 +18,8 @@ public class Tile : MonoBehaviour
     //Tile can hold something (char, traps, trees, etc)
     public GameObject content;
 
+    public Unit unit { get { return content != null ? content.GetComponent<Unit>() : null; } }
+
     //Variables for the pathfinding
     //prev - stores the tile which was traversed to reach it
     [HideInInspector] public Tile prev;
