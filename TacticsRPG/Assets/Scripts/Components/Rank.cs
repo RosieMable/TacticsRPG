@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 using System.Collections;
 
 public class Rank : MonoBehaviour
@@ -36,7 +37,17 @@ public class Rank : MonoBehaviour
         }
     }
 
+    // Raised after Level rises (new level), once per real gain; never during Init.
+    public event Action<Rank, int> LeveledUp;
+
+    static readonly StatType[] growthStats =
+    {
+        StatType.HP, StatType.MP, StatType.ATK, StatType.DEF, StatType.INT,
+        StatType.RES, StatType.SPD, StatType.MOV, StatType.JMP
+    };
+
     Stats stats;
+    bool initializing;
     #endregion
 
     #region MonoBehaviour
@@ -68,9 +79,37 @@ public class Rank : MonoBehaviour
 
     void OnChanged(Stats sender, StatType type, int oldValue, int newValue)
     {
-        if (type != StatType.EXP)
-            return;
-        stats.SetBase(StatType.Level, LevelForExperience(EXP));
+        if (type == StatType.EXP)
+            stats.SetBase(StatType.Level, LevelForExperience(EXP));
+        else if (type == StatType.Level && !initializing && newValue > oldValue)
+            GrowTo(oldValue, newValue);
+    }
+
+    void GrowTo(int oldLevel, int newLevel)
+    {
+        Unit unit = GetComponent<Unit>();
+        Job job = unit != null ? unit.job : null;
+        for (int lvl = oldLevel + 1; lvl <= newLevel; ++lvl)
+        {
+            if (job != null)
+            {
+                for (int i = 0; i < growthStats.Length; ++i)
+                {
+                    StatType type = growthStats[i];
+                    if (!job.CanGrowStat(type))
+                        continue;
+                    int gain = UnityEngine.Random.Range(1, 4);
+                    // Raise the cap first so current HP/MP is not clamped
+                    if (type == StatType.HP)
+                        stats.SetBase(StatType.MHP, stats.GetBase(StatType.MHP) + gain);
+                    else if (type == StatType.MP)
+                        stats.SetBase(StatType.MMP, stats.GetBase(StatType.MMP) + gain);
+                    stats.SetBase(type, stats.GetBase(type) + gain);
+                }
+            }
+            if (LeveledUp != null)
+                LeveledUp(this, lvl);
+        }
     }
     #endregion
 
@@ -95,8 +134,10 @@ public class Rank : MonoBehaviour
     #region Public Methods
     public void Init(int level)
     {
+        initializing = true;
         stats.SetBase(StatType.Level, level);
         stats.SetBase(StatType.EXP, ExperienceForLevel(level));
+        initializing = false;
     }
     #endregion
 }

@@ -1,50 +1,30 @@
-using UnityEngine;
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using Party = System.Collections.Generic.List<UnityEngine.GameObject>;
+using UnityEngine;
 
 public static class ExperienceManager
 {
-    const float minLevelBonus = 1.5f;
-    const float maxLevelBonus = 0.5f;
-
-    public static void AwardExperience(int amount, Party party)
+    // Splits amount evenly across living party members that have a Rank.
+    public static void AwardExperience(int amount, IReadOnlyList<Unit> party)
     {
-        // Grab a list of all of the rank components from our hero party
-        List<Rank> ranks = new List<Rank>(party.Count);
+        int count = 0;
         for (int i = 0; i < party.Count; ++i)
-        {
-            Rank r = party[i].GetComponent<Rank>();
-            if (r != null)
-                ranks.Add(r);
-        }
+            if (IsEligible(party[i]))
+                ++count;
+        if (count == 0)
+            return;
 
-        // Calculate the amount of experience each member should receive
-        int min = int.MaxValue;
-        int max = int.MinValue;
-        
+        int share = Mathf.Max(1, amount / count);
+        // Snapshot: leveling must not depend on list mutation
+        List<Rank> ranks = new List<Rank>(count);
+        for (int i = 0; i < party.Count; ++i)
+            if (IsEligible(party[i]))
+                ranks.Add(party[i].rank);
         for (int i = 0; i < ranks.Count; ++i)
-        {
-            if (ranks[i].LVL < min)
-                min = ranks[i].LVL;
-            if (ranks[i].LVL > max)
-                max = ranks[i].LVL;
-        }
+            ranks[i].EXP += share;
+    }
 
-        // Handle edge case where all party members are the same level
-        if (max == min)
-        {
-            max = max + 1;
-        }
-
-        // Give each member experience
-        for (int i = 0; i < ranks.Count; ++i)
-        {
-            float percent = (float)(ranks[i].LVL - min) / (float)(max - min);
-            float bonus = Mathf.Lerp(minLevelBonus, maxLevelBonus, percent);
-            int subAmount = Mathf.FloorToInt(amount / (float)ranks.Count * bonus);
-            ranks[i].EXP += subAmount;
-        }
+    static bool IsEligible(Unit u)
+    {
+        return u != null && !u.IsKO && u.rank != null;
     }
 }

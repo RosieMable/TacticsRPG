@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 
 public class ValueChangeException : BaseException
 {
@@ -25,7 +24,11 @@ public class ValueChangeException : BaseException
     {
         if (modifiers == null)
             modifiers = new List<ValueModifier>();
-        modifiers.Add(m);
+        // Stable insertion by sortOrder (List.Sort is unstable)
+        int i = modifiers.Count;
+        while (i > 0 && modifiers[i - 1].sortOrder > m.sortOrder)
+            --i;
+        modifiers.Insert(i, m);
     }
 
     public float GetModifiedValue()
@@ -34,9 +37,8 @@ public class ValueChangeException : BaseException
             return toValue;
 
         float value = toValue;
-        var sortedModifiers = modifiers.OrderBy(x => x.sortOrder);
-        foreach (ValueModifier modifier in sortedModifiers)
-            value = modifier.Modify(value);
+        for (int i = 0; i < modifiers.Count; ++i)
+            value = modifiers[i].Modify(value);
         return value;
     }
     #endregion

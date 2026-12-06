@@ -83,8 +83,8 @@ public class Equipment : MonoBehaviour
     {
         if (item == null) return;
 
-        Stats stats = GetComponent<Stats>();
-        if (stats == null) return;
+        if (_stats == null) _stats = GetComponent<Stats>();
+        if (_stats == null) return;
 
         if (!_appliedModifiers.ContainsKey(item))
             _appliedModifiers[item] = new List<StatModifier>();
@@ -95,7 +95,7 @@ public class Equipment : MonoBehaviour
             {
                 // Apply stat modifier
                 StatModifier modifier = new StatModifier(feature.targetStat, feature.amount, StatModType.Flat, item);
-                stats.AddModifier(modifier);
+                _stats.AddModifier(modifier);
                 _appliedModifiers[item].Add(modifier);
             }
         }
@@ -105,13 +105,13 @@ public class Equipment : MonoBehaviour
     {
         if (item == null) return;
 
-        Stats stats = GetComponent<Stats>();
-        if (stats == null) return;
+        if (_stats == null) _stats = GetComponent<Stats>();
+        if (_stats == null) return;
 
         if (_appliedModifiers.ContainsKey(item))
         {
             foreach (StatModifier modifier in _appliedModifiers[item])
-                stats.RemoveModifier(modifier);
+                _stats.RemoveModifier(modifier);
             _appliedModifiers.Remove(item);
         }
     }

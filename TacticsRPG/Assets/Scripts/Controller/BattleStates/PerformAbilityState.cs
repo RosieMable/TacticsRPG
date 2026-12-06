@@ -6,6 +6,8 @@ using UnityEngine;
 // then checks victory and continues the turn.
 public class PerformAbilityState : BattleState
 {
+    const int ExpPerKO = 100;
+
     public override void Enter()
     {
         base.Enter();
@@ -27,7 +29,11 @@ public class PerformAbilityState : BattleState
         List<string> results = new List<string>();
         foreach (Unit target in GetTargets(actor, ability, turn.targetTile))
         {
+            bool wasAlive = !target.IsKO;
+            int targetLevel = Mathf.Max(1, target.stats[StatType.Level]);
             results.Add(Resolve(actor, target, ability));
+            if (wasAlive && target.IsKO && target.allegiance != actor.allegiance)
+                AwardKOExperience(actor, ExpPerKO * targetLevel);
         }
 
         string summary = results.Count > 0 ? string.Join("\n", results) : "no target";
@@ -42,6 +48,16 @@ public class PerformAbilityState : BattleState
             owner.ChangeState<SelectUnitState>();
         else
             owner.ChangeState<CommandSelectionState>();
+    }
+
+    // Splits KO experience across the actor's living allies (actor included).
+    void AwardKOExperience(Unit actor, int amount)
+    {
+        List<Unit> allies = new List<Unit>();
+        foreach (Unit u in owner.units)
+            if (u != null && u.allegiance == actor.allegiance && !u.IsKO)
+                allies.Add(u);
+        ExperienceManager.AwardExperience(amount, allies);
     }
 
     List<Unit> GetTargets(Unit actor, Ability ability, Tile aim)

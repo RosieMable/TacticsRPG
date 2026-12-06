@@ -58,6 +58,11 @@ public class UnitFactory : MonoBehaviour
         ConfigureStats(stats, job);
         unit.job = job;
 
+        Rank rank = unitGO.GetComponent<Rank>();
+        if (rank == null)
+            rank = unitGO.AddComponent<Rank>();
+        rank.Init(1);
+
         // Add equipment component
         Equipment equipment = unitGO.GetComponent<Equipment>();
         if (equipment == null)

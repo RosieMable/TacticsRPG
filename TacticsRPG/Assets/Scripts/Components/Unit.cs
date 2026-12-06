@@ -16,6 +16,9 @@ public class Unit : MonoBehaviour
     // Lazy: UnitFactory may add Stats after Unit.Awake.
     public Stats stats => _stats != null ? _stats : (_stats = GetComponent<Stats>());
 
+    Rank _rank;
+    public Rank rank => _rank != null ? _rank : (_rank = GetComponent<Rank>());
+
     public bool IsKO { get; private set; }
 
     public event Action<Unit> KnockedOut;

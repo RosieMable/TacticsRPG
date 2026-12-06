@@ -35,7 +35,7 @@ public class TestLevelGrowth : MonoBehaviour
         Debug.Log("=== Experience Distribution Test ===");
         
         // Create test party
-        List<GameObject> party = CreateTestParty();
+        List<Unit> party = CreateTestParty();
         
         // Award some experience
         int expToAward = 1000;
@@ -46,19 +46,20 @@ public class TestLevelGrowth : MonoBehaviour
         // Clean up test objects
         for (int i = 0; i < party.Count; ++i)
         {
-            DestroyImmediate(party[i]);
+            DestroyImmediate(party[i].gameObject);
         }
     }
 
-    List<GameObject> CreateTestParty()
+    List<Unit> CreateTestParty()
     {
-        List<GameObject> party = new List<GameObject>();
+        List<Unit> party = new List<Unit>();
         string[] names = { "Alice", "Bob", "Charlie", "Diana" };
         
         for (int i = 0; i < names.Length; ++i)
         {
             GameObject obj = new GameObject(names[i]);
             Stats stats = obj.AddComponent<Stats>();
+            Unit unit = obj.AddComponent<Unit>();
             Rank rank = obj.AddComponent<Rank>();
             stats.Changed += OnLevelChange;
             stats.WillChange += OnExperienceException;
@@ -68,7 +69,7 @@ public class TestLevelGrowth : MonoBehaviour
             rank.Init(randomLevel);
             
             Debug.Log(string.Format("Created {0} at Level {1} (EXP: {2})", names[i], rank.LVL, rank.EXP));
-            party.Add(obj);
+            party.Add(unit);
         }
         
         return party;

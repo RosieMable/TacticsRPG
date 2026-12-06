@@ -16,9 +16,6 @@ public class ClampValueModifier : ValueModifier
 
     public override float Modify(float value)
     {
-        if (value <= current)
-            return Mathf.Clamp(value, min, current);
-        else
-            return current;
+        return Mathf.Clamp(value, min, max);
     }
 }
