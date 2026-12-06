@@ -5,8 +5,9 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "RPG/Ability AOE/Full")]
 public class FullAbilityAreaOfEffect : AbilityAreaOfEffect
 {
-    public override List<Tile> GetTilesInArea(Board board, Point pos)
+    public override void GetTilesInArea(Board board, Point pos, List<Tile> results)
     {
-        return new List<Tile>(board.tiles.Values);
+        results.Clear();
+        results.AddRange(board.tiles.Values);
     }
 }

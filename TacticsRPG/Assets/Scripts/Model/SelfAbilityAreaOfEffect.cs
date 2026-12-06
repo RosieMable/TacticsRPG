@@ -5,12 +5,11 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "RPG/Ability AOE/Self")]
 public class SelfAbilityAreaOfEffect : AbilityAreaOfEffect
 {
-    public override List<Tile> GetTilesInArea(Board board, Point pos)
+    public override void GetTilesInArea(Board board, Point pos, List<Tile> results)
     {
-        List<Tile> retValue = new List<Tile>();
+        results.Clear();
         Tile tile = board.GetTile(pos);
         if (tile != null)
-            retValue.Add(tile);
-        return retValue;
+            results.Add(tile);
     }
 }

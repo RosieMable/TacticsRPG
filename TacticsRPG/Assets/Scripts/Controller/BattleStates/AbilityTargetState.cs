@@ -4,13 +4,13 @@ using System.Collections.Generic;
 // Range is drawn in AbilityColor; the area hit from the cursor in AreaColor.
 public class AbilityTargetState : BattleState
 {
-    List<Tile> tiles;
-    List<Tile> area = new List<Tile>();
+    readonly List<Tile> tiles = new List<Tile>();
+    readonly List<Tile> area = new List<Tile>();
 
     public override void Enter()
     {
         base.Enter();
-        tiles = turn.ability.GetTilesInRange(board, turn.actor.tile.pos);
+        turn.ability.GetTilesInRange(board, turn.actor.tile.pos, tiles);
         if (turn.ability.IsHarmful)
             tiles.Remove(turn.actor.tile);
         board.SelectTiles(tiles, Board.AbilityColor);
@@ -22,11 +22,8 @@ public class AbilityTargetState : BattleState
         base.Exit();
         board.DeSelectTiles(area);
         area.Clear();
-        if (tiles != null)
-        {
-            board.DeSelectTiles(tiles);
-            tiles = null;
-        }
+        board.DeSelectTiles(tiles);
+        tiles.Clear();
     }
 
     protected override void OnMove(object sender, InfoEventArgs<Point> e)
@@ -66,11 +63,12 @@ public class AbilityTargetState : BattleState
     void ShowArea()
     {
         // Restore the previous area to range colour (or default outside the range)
-        foreach (Tile t in area)
-            board.SelectTiles(new List<Tile> { t }, tiles.Contains(t) ? Board.AbilityColor : UnityEngine.Color.white);
-        area = tiles.Contains(owner.currentTile)
-            ? turn.ability.GetTilesInArea(board, pos)
-            : new List<Tile>();
+        for (int i = 0; i < area.Count; ++i)
+            board.SetTileColor(area[i], tiles.Contains(area[i]) ? Board.AbilityColor : UnityEngine.Color.white);
+        if (tiles.Contains(owner.currentTile))
+            turn.ability.GetTilesInArea(board, pos, area);
+        else
+            area.Clear();
         board.SelectTiles(area, Board.AreaColor);
     }
 }

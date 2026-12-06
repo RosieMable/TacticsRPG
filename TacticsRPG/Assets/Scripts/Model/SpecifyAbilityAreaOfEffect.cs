@@ -7,18 +7,16 @@ public class SpecifyAbilityAreaOfEffect : AbilityAreaOfEffect
 {
     public List<Point> pattern = new List<Point>();
 
-    public override List<Tile> GetTilesInArea(Board board, Point pos)
+    public override void GetTilesInArea(Board board, Point pos, List<Tile> results)
     {
-        List<Tile> retValue = new List<Tile>();
+        results.Clear();
         
         for (int i = 0; i < pattern.Count; ++i)
         {
             Point p = pos + pattern[i];
             Tile tile = board.GetTile(p);
             if (tile != null)
-                retValue.Add(tile);
+                results.Add(tile);
         }
-        
-        return retValue;
     }
 }

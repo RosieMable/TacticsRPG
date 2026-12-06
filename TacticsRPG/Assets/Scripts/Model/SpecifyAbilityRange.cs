@@ -8,9 +8,9 @@ public class SpecifyAbilityRange : AbilityRange
     public int horizontal = 1;
     public int vertical = 1;
 
-    public override List<Tile> GetTilesInRange(Board board, Point pos)
+    public override void GetTilesInRange(Board board, Point pos, List<Tile> results)
     {
-        List<Tile> retValue = new List<Tile>();
+        results.Clear();
         
         for (int x = pos.x - horizontal; x <= pos.x + horizontal; ++x)
         {
@@ -19,10 +19,8 @@ public class SpecifyAbilityRange : AbilityRange
                 Point p = new Point(x, z);
                 Tile tile = board.GetTile(p);
                 if (tile != null)
-                    retValue.Add(tile);
+                    results.Add(tile);
             }
         }
-        
-        return retValue;
     }
 }

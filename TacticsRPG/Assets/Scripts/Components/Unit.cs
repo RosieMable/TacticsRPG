@@ -19,6 +19,10 @@ public class Unit : MonoBehaviour
     Rank _rank;
     public Rank rank => _rank != null ? _rank : (_rank = GetComponent<Rank>());
 
+    Movement _movement;
+    // Lazy: movement component can be swapped after Awake.
+    public Movement movement => _movement != null ? _movement : (_movement = GetComponent<Movement>());
+
     public bool IsKO { get; private set; }
 
     public event Action<Unit> KnockedOut;

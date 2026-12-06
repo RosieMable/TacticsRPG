@@ -5,12 +5,11 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "RPG/Ability Range/Self")]
 public class SelfAbilityRange : AbilityRange
 {
-    public override List<Tile> GetTilesInRange(Board board, Point pos)
+    public override void GetTilesInRange(Board board, Point pos, List<Tile> results)
     {
-        List<Tile> retValue = new List<Tile>();
+        results.Clear();
         Tile tile = board.GetTile(pos);
         if (tile != null)
-            retValue.Add(tile);
-        return retValue;
+            results.Add(tile);
     }
 }

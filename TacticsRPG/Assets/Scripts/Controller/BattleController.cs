@@ -56,10 +56,13 @@ public class BattleController : StateMachine
     public IReadOnlyList<Unit> units => turnOrderController.Units;
 
     // Single registration point: turn order registry + KO removal.
+    public event System.Action<Unit> UnitAdded;
+
     public void AddUnit(Unit unit)
     {
         turnOrderController.AddUnit(unit);
         unit.KnockedOut += RemoveUnit;
+        UnitAdded?.Invoke(unit);
     }
 
     // Dead units leave the battle entirely (list, turn order, board, scene)

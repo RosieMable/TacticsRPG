@@ -18,6 +18,9 @@ public class Tile : MonoBehaviour
     //Tile can hold something (char, traps, trees, etc)
     public GameObject content;
 
+    Renderer _renderer;
+    public Renderer tileRenderer => _renderer != null ? _renderer : (_renderer = GetComponent<Renderer>());
+
     public Unit unit { get { return content != null ? content.GetComponent<Unit>() : null; } }
 
     //Variables for the pathfinding

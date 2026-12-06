@@ -20,6 +20,9 @@ public class ComputerPlayer
 
     readonly Board board;
     readonly IReadOnlyList<Unit> units;
+    readonly List<Tile> rangeTiles = new List<Tile>();
+    readonly List<Tile> areaTiles = new List<Tile>();
+    readonly List<Tile> selfTile = new List<Tile>();
 
     public ComputerPlayer(Board board, IReadOnlyList<Unit> units)
     {
@@ -29,8 +32,8 @@ public class ComputerPlayer
 
     public AIPlan Evaluate(Unit actor, bool canMove = true, bool canAct = true)
     {
-        List<Tile> moveTiles = canMove ? GetMoveTiles(actor) : new List<Tile> { actor.tile };
-        Stats stats = actor.GetComponent<Stats>();
+        List<Tile> moveTiles = canMove ? GetMoveTiles(actor) : SelfOnly(actor);
+        Stats stats = actor.stats;
         int mp = stats != null ? stats[StatType.MP] : 0;
 
         AIPlan best = null;
@@ -43,8 +46,10 @@ public class ComputerPlayer
                     break;
                 if (ability == null || ability.mpCost > mp)
                     continue;
-                foreach (Tile aim in ability.GetTilesInRange(board, moveTile.pos))
+                ability.GetTilesInRange(board, moveTile.pos, rangeTiles);
+                for (int a = 0; a < rangeTiles.Count; ++a)
                 {
+                    Tile aim = rangeTiles[a];
                     float score = Score(actor, moveTile, ability, aim);
                     if (score <= 0f)
                         continue;
@@ -73,10 +78,17 @@ public class ComputerPlayer
         return new AIPlan { moveTo = closest };
     }
 
+    List<Tile> SelfOnly(Unit actor)
+    {
+        selfTile.Clear();
+        selfTile.Add(actor.tile);
+        return selfTile;
+    }
+
     // Reachable empty tiles plus the current one.
     List<Tile> GetMoveTiles(Unit actor)
     {
-        Movement mover = actor.GetComponent<Movement>();
+        Movement mover = actor.movement;
         List<Tile> tiles = mover != null ? mover.GetTilesInRange(board) : new List<Tile>();
         if (!tiles.Contains(actor.tile))
             tiles.Add(actor.tile);
@@ -86,12 +98,14 @@ public class ComputerPlayer
     float Score(Unit actor, Tile moveTile, Ability ability, Tile aim)
     {
         float score = 0f;
-        foreach (Tile tile in ability.GetTilesInArea(board, aim.pos))
+        ability.GetTilesInArea(board, aim.pos, areaTiles);
+        for (int i = 0; i < areaTiles.Count; ++i)
         {
+            Tile tile = areaTiles[i];
             Unit target = UnitAt(actor, moveTile, tile);
             if (!ability.CanAffect(actor, target))
                 continue;
-            Stats ts = target.GetComponent<Stats>();
+            Stats ts = target.stats;
             int hp = ts != null ? ts[StatType.HP] : 0;
 
             foreach (AbilityEffect effect in ability.effects)

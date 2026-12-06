@@ -14,6 +14,16 @@ public class Board : MonoBehaviour
         new Point(-1, 0)
     };
 
+    static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    static readonly int ColorId = Shader.PropertyToID("_Color");
+    static MaterialPropertyBlock propBlock = new MaterialPropertyBlock();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        propBlock = new MaterialPropertyBlock();
+    }
+
     Color defaultTileColor = new Color(1, 1, 1, 1);
 
 
@@ -60,12 +70,15 @@ public class Board : MonoBehaviour
         SelectTiles(tiles, defaultTileColor);
     }
 
-    // URP Lit reads _BaseColor; _Color kept for built-in shaders
-    static void SetTileColor(Tile tile, Color color)
+    // URP Lit reads _BaseColor; _Color kept for built-in shaders.
+    // Property block: no per-tile material instances.
+    public void SetTileColor(Tile tile, Color color)
     {
-        Material m = tile.GetComponent<Renderer>().material;
-        m.SetColor("_BaseColor", color);
-        m.SetColor("_Color", color);
+        Renderer r = tile.tileRenderer;
+        r.GetPropertyBlock(propBlock);
+        propBlock.SetColor(BaseColorId, color);
+        propBlock.SetColor(ColorId, color);
+        r.SetPropertyBlock(propBlock);
     }
 
     //Pathfinding logic
@@ -134,7 +147,8 @@ public class Board : MonoBehaviour
 
     public Tile GetTile(Point P)
     {
-        return tiles.ContainsKey(P) ? tiles[P] : null;
+        tiles.TryGetValue(P, out Tile t);
+        return t;
     }
 
     void ClearSearch()

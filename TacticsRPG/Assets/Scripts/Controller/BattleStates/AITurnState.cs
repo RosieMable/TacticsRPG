@@ -20,7 +20,7 @@ public class AITurnState : BattleState
         if (plan.moveTo != null && plan.moveTo != actor.tile)
         {
             // Fresh search so tile.prev links lead from the actor to moveTo
-            Movement mover = actor.GetComponent<Movement>();
+            Movement mover = actor.movement;
             List<Tile> range = mover.GetTilesInRange(board);
             board.SelectTiles(range);
             SelectTile(plan.moveTo.pos);
@@ -36,8 +36,10 @@ public class AITurnState : BattleState
             yield break;
         }
 
-        List<Tile> tiles = plan.ability.GetTilesInRange(board, actor.tile.pos);
-        List<Tile> area = plan.ability.GetTilesInArea(board, plan.aim.pos);
+        List<Tile> tiles = new List<Tile>();
+        List<Tile> area = new List<Tile>();
+        plan.ability.GetTilesInRange(board, actor.tile.pos, tiles);
+        plan.ability.GetTilesInArea(board, plan.aim.pos, area);
         board.SelectTiles(tiles, Board.AbilityColor);
         board.SelectTiles(area, Board.AreaColor);
         SelectTile(plan.aim.pos);

@@ -9,8 +9,8 @@ public static class HitRateCalculator
         if (attacker == null || target == null || ability == null)
             return 0;
 
-        Stats attackerStats = attacker.GetComponent<Stats>();
-        Stats targetStats = target.GetComponent<Stats>();
+        Stats attackerStats = attacker.stats;
+        Stats targetStats = target.stats;
 
         if (attackerStats == null || targetStats == null)
             return 50; // Default hit rate

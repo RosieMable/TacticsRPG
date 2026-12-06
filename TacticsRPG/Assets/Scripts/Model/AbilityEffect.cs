@@ -14,13 +14,13 @@ public abstract class AbilityEffect : ScriptableObject
 
     protected static int Get(Unit unit, StatType type)
     {
-        Stats stats = unit.GetComponent<Stats>();
+        Stats stats = unit.stats;
         return stats != null ? stats[type] : 0;
     }
 
     protected static void Set(Unit unit, StatType type, int value)
     {
-        Stats stats = unit.GetComponent<Stats>();
+        Stats stats = unit.stats;
         if (stats != null)
             stats.SetBase(type, value);
     }
